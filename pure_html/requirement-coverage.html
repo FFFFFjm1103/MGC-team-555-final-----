@@ -1,0 +1,893 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBridge - 需求覆盖</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f7fa;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        /* ===== 顶部导航栏 ===== */
+        .navbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; height: 56px; background: #fff;
+            border-bottom: 1px solid #e8ecf1; position: sticky; top: 0; z-index: 100;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 8px; }
+        .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .logo-text { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .logo-text .brand { color: #0052cc; }
+        .nav-links { display: flex; align-items: center; gap: 24px; }
+        .nav-links a {
+            text-decoration: none; color: #6b7280; font-size: 14px; transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; }
+        .navbar-right { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .avatar {
+            width: 32px; height: 32px; border-radius: 50%; background: #2563eb; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 500;
+        }
+
+        /* ===== 步骤指示器（5步） ===== */
+        .steps-bar {
+            padding: 20px 40px; background: #fff;
+            border-bottom: 1px solid #e8ecf1;
+        }
+        .steps-container {
+            max-width: 900px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .step-item { display: flex; align-items: center; gap: 8px; }
+        .step-circle {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 600; flex-shrink: 0;
+        }
+        .step-circle.done { background: #16a34a; color: #fff; }
+        .step-circle.current { background: #2563eb; color: #fff; }
+        .step-circle.pending { background: #e5e7eb; color: #9ca3af; }
+        .step-label { font-size: 14px; color: #6b7280; white-space: nowrap; }
+        .step-label.current { color: #2563eb; font-weight: 500; }
+        .step-label.done { color: #16a34a; }
+        .step-line {
+            width: 80px; height: 2px; margin: 0 6px;
+            background: #e5e7eb; flex-shrink: 0;
+        }
+        .step-line.done { background: #16a34a; }
+        .step-line.current { background: linear-gradient(90deg, #16a34a, #e5e7eb); }
+
+        /* ===== 主内容区 ===== */
+        .main-content { max-width: 1100px; margin: 0 auto; padding: 28px 40px 100px; }
+
+        .page-title { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+        .page-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 24px; }
+
+        /* ===== 统计卡片 ===== */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: #fff; border: 1px solid #e8ecf1; border-radius: 12px;
+            padding: 20px 24px;
+        }
+        .stat-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .stat-icon-box {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .stat-icon-box svg { width: 20px; height: 20px; }
+        .stat-icon-blue { background: #dbeafe; }
+        .stat-icon-blue svg { fill: #2563eb; }
+        .stat-icon-green { background: #dcfce7; }
+        .stat-icon-green svg { fill: #16a34a; }
+        .stat-icon-orange { background: #fef3c7; }
+        .stat-icon-orange svg { fill: #d97706; }
+        .stat-icon-indigo { background: #e0e7ff; }
+        .stat-icon-indigo svg { fill: #4f46e5; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+        .stat-value.green { color: #16a34a; }
+        .stat-value.orange { color: #d97706; }
+        .stat-value.blue { color: #2563eb; }
+        .stat-label { font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+        .progress-bar-bg {
+            width: 100%; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%; background: #2563eb; border-radius: 3px; transition: width 0.5s ease;
+        }
+
+        /* ===== 表格区域 ===== */
+        .table-section {
+            background: #fff; border: 1px solid #e8ecf1; border-radius: 12px;
+            overflow: hidden;
+        }
+        .table-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-bottom: 1px solid #e8ecf1;
+        }
+        .filter-group { display: flex; align-items: center; gap: 12px; }
+        .filter-select-wrapper {
+            display: flex; align-items: center; gap: 0;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            background: #fff; overflow: hidden;
+        }
+        .filter-label {
+            padding: 8px 12px 8px 14px; font-size: 14px; color: #9ca3af;
+            border-right: 1px solid #e5e7eb; white-space: nowrap;
+        }
+        .filter-select {
+            padding: 8px 14px; border: none; border-radius: 0;
+            background: #fff; cursor: pointer; transition: border-color 0.2s;
+            font-size: 14px; color: #374151; outline: none;
+            appearance: auto; min-width: 80px;
+        }
+        .filter-select:hover { background: #f9fafb; }
+        .filter-select:focus { border-color: transparent; }
+        .filter-select-wrapper:hover { border-color: #9ca3af; }
+        .filter-select-wrapper:focus-within { border-color: #2563eb; }
+        .search-box {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 14px; border: 1px solid #d1d5db; border-radius: 8px;
+            background: #fff; transition: border-color 0.2s;
+        }
+        .search-box:focus-within { border-color: #2563eb; }
+        .search-box svg { width: 16px; height: 16px; fill: #9ca3af; flex-shrink: 0; }
+        .search-box input {
+            border: none; outline: none; font-size: 14px; color: #374151;
+            width: 180px; background: transparent;
+        }
+        .search-box input::placeholder { color: #9ca3af; }
+
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table thead th {
+            padding: 12px 20px; text-align: left;
+            font-size: 12px; font-weight: 600; color: #6b7280;
+            background: #f8f9fb; border-bottom: 1px solid #e8ecf1;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .data-table thead th.center { text-align: center; }
+        .data-table tbody tr { border-bottom: 1px solid #f0f2f5; transition: background 0.15s; }
+        .data-table tbody tr:last-child { border-bottom: none; }
+        .data-table tbody tr:hover { background: #f8faff; }
+        .data-table td {
+            padding: 14px 20px; font-size: 14px; color: #374151; vertical-align: middle;
+        }
+        .data-table td.center { text-align: center; }
+        .req-id { font-weight: 600; color: #1a1a2e; }
+        .req-content { color: #1a1a2e; }
+
+        /* 状态标签 */
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500;
+        }
+        .status-covered { background: #dcfce7; color: #16a34a; }
+        .status-pending { background: #fef3c7; color: #d97706; }
+        .status-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+        }
+        .status-covered .status-dot { background: #16a34a; }
+        .status-pending .status-dot { background: #d97706; }
+
+        /* 操作按钮 */
+        .btn-sm {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 6px 14px; border-radius: 6px;
+            font-size: 13px; font-weight: 500; cursor: pointer;
+            transition: all 0.2s; border: none;
+        }
+        .btn-sm svg { width: 14px; height: 14px; }
+        .btn-ai {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+        }
+        .btn-ai:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-ai svg { fill: #fff; }
+        .action-disabled { color: #d1d5db; font-size: 14px; }
+
+        /* 覆盖详情 */
+        .coverage-detail {
+            font-size: 12px; color: #6b7280; margin-top: 4px;
+        }
+        .coverage-detail a {
+            color: #2563eb; text-decoration: none; cursor: pointer;
+        }
+        .coverage-detail a:hover { text-decoration: underline; }
+
+        /* 分页 */
+        .pagination-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 20px; border-top: 1px solid #e8ecf1;
+        }
+        .pagination-info { font-size: 13px; color: #6b7280; }
+        .pagination-controls { display: flex; align-items: center; gap: 6px; }
+        .page-btn {
+            padding: 6px 14px; border: 1px solid #d1d5db; border-radius: 6px;
+            font-size: 13px; cursor: pointer; transition: all 0.2s;
+            background: #fff; color: #374151;
+        }
+        .page-btn:hover:not(:disabled) { border-color: #2563eb; color: #2563eb; }
+        .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .page-current {
+            padding: 6px 14px; background: #2563eb; color: #fff;
+            border-radius: 6px; font-size: 13px; font-weight: 500;
+        }
+
+        /* ===== 底部操作栏 ===== */
+        .bottom-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #fff; border-top: 1px solid #e8ecf1;
+            padding: 16px 40px; display: flex; align-items: center; justify-content: space-between;
+            z-index: 100;
+        }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; background: #fff; color: #374151;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-back:hover { border-color: #2563eb; color: #2563eb; }
+        .btn-back svg { width: 16px; height: 16px; fill: #374151; }
+        .btn-back:hover svg { fill: #2563eb; }
+        .bottom-bar-right { display: flex; align-items: center; gap: 16px; }
+        .coverage-summary { font-size: 14px; color: #6b7280; }
+        .coverage-summary strong { color: #2563eb; }
+        .btn-next {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 24px; background: #2563eb; color: #fff;
+            border: none; border-radius: 8px; font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .btn-next:hover { background: #1d4ed8; }
+        .btn-next svg { width: 16px; height: 16px; fill: #fff; }
+
+        /* ===== 生成方案进度弹层 ===== */
+        .generating-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .generating-overlay.show {
+            display: flex;
+        }
+        .generating-modal {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 60px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            min-width: 400px;
+        }
+        .generating-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+        }
+        .generating-desc {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        .progress-text {
+            font-size: 14px;
+            color: #2563eb;
+            font-weight: 500;
+        }
+
+        /* ===== 智能补全弹窗 ===== */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4); z-index: 200;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: #fff; border-radius: 12px; padding: 28px;
+            width: 450px; max-width: 90vw;
+        }
+        .modal-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .modal-header h3 { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+        .modal-close { background: none; border: none; font-size: 22px; color: #9ca3af; cursor: pointer; }
+        .modal-close:hover { color: #374151; }
+
+        .ai-generating {
+            background: #f8f9fb; border: 1px solid #e8ecf1; border-radius: 10px;
+            padding: 20px; margin-bottom: 20px;
+        }
+        .ai-generating-header {
+            display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+        }
+        .ai-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: #8b5cf6;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .ai-generating-header span { font-size: 14px; color: #6b7280; }
+        .ai-content {
+            font-size: 14px; color: #374151; line-height: 1.7;
+        }
+        .ai-content code {
+            background: #f0f2f5; padding: 2px 6px; border-radius: 4px;
+            font-family: 'Courier New', monospace; font-size: 13px;
+        }
+
+        .coverage-options { margin-bottom: 20px; }
+        .coverage-options label {
+            display: block; font-size: 14px; color: #374151;
+            font-weight: 500; margin-bottom: 10px;
+        }
+        .coverage-option {
+            display: flex; align-items: flex-start; gap: 10px;
+            padding: 12px 16px; border: 1px solid #e8ecf1; border-radius: 8px;
+            margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .coverage-option:hover { border-color: #c7d2fe; background: #f8faff; }
+        .coverage-option.selected { border-color: #2563eb; background: #eff6ff; }
+        .coverage-option input[type="radio"] { margin-top: 2px; accent-color: #2563eb; }
+        .coverage-option-content { flex: 1; }
+        .coverage-option-title { font-size: 14px; color: #1a1a2e; font-weight: 500; margin-bottom: 2px; }
+        .coverage-option-desc { font-size: 13px; color: #6b7280; }
+
+        .modal-footer {
+            display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;
+        }
+        .modal-footer button { padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .btn-modal-cancel {
+            padding: 10px 24px; background: #fff; color: #374151;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; font-weight: 500; cursor: pointer;
+        }
+        .btn-modal-cancel:hover { border-color: #9ca3af; }
+        .btn-modal-confirm {
+            padding: 10px 24px; background: #2563eb; color: #fff;
+            border: none; border-radius: 8px; font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .btn-modal-confirm:hover { background: #1d4ed8; }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed; top: 80px; right: 40px;
+            background: #16a34a; color: #fff;
+            padding: 12px 20px; border-radius: 8px;
+            font-size: 14px; font-weight: 500;
+            display: none; align-items: center; gap: 8px;
+            z-index: 300; animation: slideIn 0.3s ease;
+        }
+        .toast.show { display: flex; }
+        .toast svg { width: 18px; height: 18px; fill: #fff; }
+        @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="index.html" class="logo">
+                <img src="data:image/webp;base64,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AABYTVAACwMAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQyIDc5LjE2MDkyNCwgMjAxNy8wNy8xMy0wMTowNjozOSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpGM0Q0MEZGNUFCODgxMUVBQTkxMEE3NjY5ODVFOUI2MiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpGM0Q0MEZGNkFCODgxMUVBQTkxMEE3NjY5ODVFOUI2MiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOkYzRDQwRkYzQUI4ODExRUFBOTEwQTc2Njk4NUU5QjYyIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOkYzRDQwRkY0QUI4ODExRUFBOTEwQTc2Njk4NUU5QjYyIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+AA==" alt="Midea" style="height:24px;">
+                <span class="logo-text">TechBridge</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" onclick="window.location.href='index.html'; return false;">首页</a>
+                <a href="my-projects.html" onclick="window.location.href='my-projects.html'; return false;">我的方案</a>
+                <a href="记忆空间 - 知识库管理 - Midea TechBridge (1).html" onclick="window.location.href=encodeURI('记忆空间 - 知识库管理 - Midea TechBridge (1).html'); return false;">记忆空间</a>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <div class="avatar">J</div>
+        </div>
+    </nav>
+
+    <!-- 步骤指示器（5步） -->
+    <div class="steps-bar">
+        <div class="steps-container">
+            <div class="step-item">
+                <div class="step-circle done">✓</div>
+                <span class="step-label done">上传</span>
+            </div>
+            <div class="step-line done"></div>
+            <div class="step-item">
+                <div class="step-circle done">✓</div>
+                <span class="step-label done">需求</span>
+            </div>
+            <div class="step-line done"></div>
+            <div class="step-item">
+                <div class="step-circle current">3</div>
+                <span class="step-label current">覆盖</span>
+            </div>
+            <div class="step-line current"></div>
+            <div class="step-item">
+                <div class="step-circle pending">4</div>
+                <span class="step-label">方案</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+
+        <h1 class="page-title">需求覆盖检查</h1>
+        <p class="page-subtitle">AI已自动匹配技术方案对需求的覆盖情况，待补全项可通过AI智能补全</p>
+
+        <!-- 统计卡片 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon-box stat-icon-blue">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg>
+                    </div>
+                </div>
+                <div class="stat-value">16</div>
+                <div class="stat-label">需求总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon-box stat-icon-green">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                </div>
+                <div class="stat-value green">13</div>
+                <div class="stat-label">已覆盖</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon-box stat-icon-orange">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                    </div>
+                </div>
+                <div class="stat-value orange">3</div>
+                <div class="stat-label">待补全</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon-box stat-icon-indigo">
+                        <svg viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v9h9c-.47-4.69-4.24-8.48-9-9zm0 11v9c4.76-.5 8.53-4.3 9-9h-9z"/></svg>
+                    </div>
+                </div>
+                <div class="stat-value blue">81%</div>
+                <div class="stat-label">覆盖率</div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: 81%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 表格区域 -->
+        <div class="table-section">
+            <!-- 筛选和搜索 -->
+            <div class="table-toolbar">
+                <div class="filter-group">
+                    <div class="filter-select-wrapper">
+                        <span class="filter-label">状态：</span>
+                        <select class="filter-select" id="statusSelect" onchange="handleStatusFilter(this.value)">
+                            <option value="all">全部</option>
+                            <option value="covered">已覆盖</option>
+                            <option value="pending">待补全</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <input type="text" placeholder="搜索需求ID或需求内容" id="searchInput" oninput="handleSearch()">
+                </div>
+            </div>
+
+            <!-- 表格 -->
+            <div style="overflow-x:auto; min-height: 400px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="width:12%;">需求ID</th>
+                            <th style="width:35%;">需求内容</th>
+                            <th style="width:13%;">覆盖状态</th>
+                            <th style="width:25%;">覆盖位置</th>
+                            <th class="center" style="width:15%;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- 由JS动态渲染 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination-bar">
+                <div class="pagination-info" id="paginationInfo">显示 1-15 条，共 15 条</div>
+                <div class="pagination-controls">
+                    <button class="page-btn" disabled>上一页</button>
+                    <span class="page-current">1</span>
+                    <button class="page-btn" disabled>下一页</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 底部操作栏 -->
+    <div class="bottom-bar">
+        <button class="btn-back" onclick="window.location.href='confirm-requirements.html'">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            返回上一步
+        </button>
+        <div class="bottom-bar-right">
+            <span class="coverage-summary">覆盖率 <strong id="coverageRateText">80%</strong></span>
+            <button class="btn-next" onclick="handleNext()">
+                继续生成方案
+                <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 智能补全弹窗 -->
+    <div class="modal-overlay" id="aiModal">
+        <div class="modal">
+            <div id="aiModalContent">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 生成方案进度弹层 -->
+    <div class="generating-overlay" id="generatingModal">
+        <div class="generating-modal">
+            <div class="generating-title">正在生成最终方案</div>
+            <div class="generating-desc">AI正在整合需求覆盖情况并生成技术方案，请稍候...</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">0%</div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+        <span id="toastMsg"></span>
+    </div>
+
+    <script>
+        // ===== 数据 =====
+        const requirements = [
+            { id: 'REQ-001', content: '审批流程配置，支持5种审批流程模板（客户开通、客户授信调整、门店开业、门店变更、门店关闭），支持多级审批和条件分支配置', status: 'covered', location: '2.1 系统架构图 → 审批服务模块', section: 'subsection2-1' },
+            { id: 'REQ-002', content: '审批实例管理，跟踪每个审批流程的执行状态，记录业务关联信息、流程状态、申请数据，支持JSON格式存储', status: 'covered', location: '2.1 系统架构图 → 审批服务模块', section: 'subsection2-1' },
+            { id: 'REQ-003', content: '客户开通审批流程集成，创建客户后自动触发审批流程：创建客户→自动创建审批实例→自动创建审核任务→通知审核专员→多级审批→更新状态', status: 'covered', location: '2.2 时序图 → Agent调用流程', section: 'subsection2-2' },
+            { id: 'REQ-004', content: '客户统计大屏，展示客户总数、按类型/状态分布、授信总额、余额、本月新增、增长率等核心指标', status: 'covered', location: '2.1 架构图 → 数据看板模块', section: 'subsection2-1' },
+            { id: 'REQ-005', content: '数据看板，提供5类数据看板：运营总览、客户分析、门店分布、任务效率、区域对比，支持图表展示和数据钻取', status: 'covered', location: '2.1 架构图 → 数据看板模块', section: 'subsection2-1' },
+            { id: 'REQ-006', content: '站内信通知，支持实时推送、消息列表、未读标记、消息详情，任务分配和审批待办自动发送站内信', status: 'covered', location: '2.1 架构图 → 通知服务模块', section: 'subsection2-1' },
+            { id: 'REQ-007', content: '消息触发机制，8种业务事件自动触发通知：创建任务、任务转派、任务逾期、发起审批、审批通过/拒绝、客户开通、门店开业', status: 'covered', location: '2.2 时序图 → 通知触发流程', section: 'subsection2-2' },
+            { id: 'REQ-008', content: '统一API网关，提供统一入口（Port:8000），支持路由转发、负载均衡、接口聚合，前端所有请求通过网关访问', status: 'pending', location: '' },
+            { id: 'REQ-009', content: '数据校验服务，跨模块数据校验：创建门店时校验客户是否存在且活跃，创建任务时校验关联实体是否存在且有效', status: 'covered', location: '2.2 时序图 → 数据校验流程', section: 'subsection2-2' },
+            { id: 'REQ-010', content: '业务编排服务，协调多模块完成复杂业务流程：客户开通编排、门店开业编排、审批完成编排，自动更新状态、创建任务、发送通知', status: 'pending', location: '' },
+            { id: 'REQ-011', content: '业务操作日志记录，记录客户/门店/任务的创建/更新/删除、审批操作，包含操作人、数据变更前后对比（JSON）、IP地址、操作时间', status: 'covered', location: '2.1 架构图 → 日志服务模块', section: 'subsection2-1' },
+            { id: 'REQ-012', content: '日志查询，支持按时间范围、操作人、模块、操作类型等多维度查询，支持按资源查询操作历史，支持导出Excel/CSV', status: 'covered', location: '2.4 API → 日志查询接口', section: 'subsection2-4' },
+            { id: 'REQ-013', content: '客户批量导入，支持下载Excel模板→填写数据→上传文件→数据校验→导入，单次最多1000条，支持导入状态查询', status: 'covered', location: '2.4 API → 批量导入接口', section: 'subsection2-4' },
+            { id: 'REQ-014', content: '数据导出，支持客户、门店、任务、审批记录、操作日志等数据导出为Excel格式，支持按时间范围、状态、区域等条件筛选', status: 'covered', location: '2.4 API → 数据导出接口', section: 'subsection2-4' },
+            { id: 'REQ-015', content: '门店数据完整性校验，创建门店时校验关联客户是否存在且状态为活跃，防止创建孤儿数据，确保跨模块数据一致性', status: 'covered', location: '3.2 瓶颈预警 → 数据校验策略', section: 'subsection3-2' },
+            { id: 'REQ-016', content: '任务自动创建，审批流程中自动创建审核/审批任务，分配给对应角色，自动发送通知，支持任务SLA预警', status: 'pending', location: '' },
+        ];
+
+        let currentFilter = { status: 'all', search: '' };
+
+        // ===== 渲染表格 =====
+        function renderTable() {
+            let data = [...requirements];
+            if (currentFilter.status !== 'all') data = data.filter(d => d.status === currentFilter.status);
+            if (currentFilter.search) {
+                const kw = currentFilter.search.toLowerCase();
+                data = data.filter(d => d.id.toLowerCase().includes(kw) || d.content.toLowerCase().includes(kw));
+            }
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = data.map(item => {
+                const statusHtml = item.status === 'covered'
+                    ? '<span class="status-badge status-covered"><span class="status-dot"></span>已覆盖</span>'
+                    : '<span class="status-badge status-pending"><span class="status-dot"></span>待补全</span>';
+
+                const locationHtml = item.status === 'covered'
+                    ? `<div class="coverage-detail"><a onclick="scrollToSection('${item.section}')">${item.location}</a></div>`
+                    : '<div class="coverage-detail" style="color:#d97706;">AI未找到对应覆盖点</div>';
+
+                const actionHtml = item.status === 'covered'
+                    ? '<span class="action-disabled">-</span>'
+                    : `<button class="btn-sm btn-ai" onclick="openAiModal('${item.id}')">
+                        智能补全
+                       </button>`;
+
+                return `<tr>
+                    <td><span class="req-id">${item.id}</span></td>
+                    <td><span class="req-content">${item.content}</span></td>
+                    <td>${statusHtml}</td>
+                    <td>${locationHtml}</td>
+                    <td class="center">${actionHtml}</td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('paginationInfo').textContent = `显示 1-${data.length} 条，共 ${data.length} 条`;
+        }
+
+        // ===== 筛选 =====
+        function handleStatusFilter(value) {
+            currentFilter.status = value;
+            renderTable();
+        }
+
+        function handleSearch() {
+            currentFilter.search = document.getElementById('searchInput').value;
+            renderTable();
+        }
+
+        // ===== 智能补全弹窗 =====
+        function openAiModal(reqId) {
+            const req = requirements.find(r => r.id === reqId);
+            if (!req) return;
+
+            const modal = document.getElementById('aiModal');
+            const content = document.getElementById('aiModalContent');
+
+            content.innerHTML = `
+                <div style="position:relative; margin-bottom:16px;">
+                    <button onclick="closeAiModal()" style="position:absolute; top:0; right:0; background:none; border:none; font-size:22px; color:#9ca3af; cursor:pointer; line-height:1;">×</button>
+                    <div style="font-size:13px;color:#9ca3af;margin-bottom:4px;">需求项</div>
+                    <div style="font-size:15px;color:#1a1a2e;font-weight:500;">${req.id} - ${req.content}</div>
+                </div>
+                <div class="ai-generating" id="aiGenerating">
+                    <div class="ai-generating-header">
+                        <div class="ai-dot"></div>
+                        <span>AI正在分析技术方案，寻找可能的覆盖点...</span>
+                    </div>
+                    <div class="ai-content" id="aiResult" style="display:none;"></div>
+                </div>
+                <div class="coverage-options" id="coverageOptions" style="display:none;">
+                    <label>选择补全方式：</label>
+                    <div class="coverage-option selected" onclick="selectOption(this)">
+                        <input type="radio" name="coverageOpt" checked>
+                        <div class="coverage-option-content">
+                            <div class="coverage-option-title">在"3.1 并发分析"中补充安全相关性能指标</div>
+                            <div class="coverage-option-desc">AI建议在性能评估章节增加加密传输的性能影响分析</div>
+                        </div>
+                    </div>
+                    <div class="coverage-option" onclick="selectOption(this)">
+                        <input type="radio" name="coverageOpt">
+                        <div class="coverage-option-content">
+                            <div class="coverage-option-title">新增"安全规范"子章节</div>
+                            <div class="coverage-option-desc">在规范约束章节下新增安全加密的专项说明</div>
+                        </div>
+                    </div>
+                    <div class="coverage-option" onclick="selectOption(this)">
+                        <input type="radio" name="coverageOpt">
+                        <div class="coverage-option-content">
+                            <div class="coverage-option-title">标记为"不适用"</div>
+                            <div class="coverage-option-desc">该需求在当前方案中不需要覆盖，将排除统计</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-modal-cancel" onclick="closeAiModal()">取消</button>
+                    <button class="btn-modal-confirm" id="btnConfirmCoverage" onclick="confirmCoverage('${req.id}')" style="display:none;">确认补全</button>
+                </div>
+            `;
+
+            modal.classList.add('show');
+
+            // 模拟AI生成
+            setTimeout(() => {
+                document.getElementById('aiResult').style.display = 'block';
+                document.getElementById('aiResult').innerHTML = `
+                    <p>✅ 找到 <strong>2个</strong> 可能的覆盖方案：</p>
+                    <p style="margin-top:8px;">该需求可在现有技术方案的 <code>性能评估</code> 和 <code>规范约束</code> 章节中进行补充覆盖。请选择补全方式：</p>
+                `;
+                document.getElementById('coverageOptions').style.display = 'block';
+                document.getElementById('btnConfirmCoverage').style.display = 'inline-flex';
+            }, 2000);
+        }
+
+        function closeAiModal() {
+            document.getElementById('aiModal').classList.remove('show');
+        }
+
+        function selectOption(el) {
+            el.closest('.coverage-options').querySelectorAll('.coverage-option').forEach(opt => {
+                opt.classList.remove('selected');
+                opt.querySelector('input[type="radio"]').checked = false;
+            });
+            el.classList.add('selected');
+            el.querySelector('input[type="radio"]').checked = true;
+        }
+
+        function confirmCoverage(reqId) {
+            const req = requirements.find(r => r.id === reqId);
+            if (req) {
+                req.status = 'covered';
+                req.location = 'AI补全 - 已由用户确认';
+                req.section = 'section3';
+            }
+            closeAiModal();
+            updateStats();
+            renderTable();
+            showToast('需求覆盖已补全！');
+        }
+
+        // ===== 更新统计 =====
+        function updateStats() {
+            const total = requirements.length;
+            const covered = requirements.filter(r => r.status === 'covered').length;
+            const pending = total - covered;
+            const rate = Math.round((covered / total) * 100);
+
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues[0].textContent = total;
+            statValues[1].textContent = covered;
+            statValues[2].textContent = pending;
+            statValues[3].textContent = rate + '%';
+
+            document.querySelector('.progress-bar-fill').style.width = rate + '%';
+            document.getElementById('coverageRateText').textContent = rate + '%';
+        }
+
+        // ===== 跳转到技术方案对应章节 =====
+        function scrollToSection(sectionId) {
+            // 预留：跳转到tech-solution.html对应章节
+            showToast('将跳转至技术方案对应章节');
+        }
+
+        // ===== 生成方案进度弹层 =====
+        function showGeneratingProgress() {
+            const modal = document.getElementById('generatingModal');
+            const progressBar = document.getElementById('progressBarFill');
+            const progressText = document.getElementById('progressText');
+            
+            modal.classList.add('show');
+            
+            // 柔和变速：渐进减速再加速（总时长约5秒，85%处停1秒）
+            const stages = [
+                { target: 20, delay: 10 },
+                { target: 40, delay: 25 },
+                { target: 55, delay: 45 },
+                { target: 70, delay: 65 },
+                { target: 85, delay: 45 },
+                { target: 85, delay: 1000, pause: true }, // 85%处停顿1秒
+                { target: 92, delay: 25 },
+                { target: 97, delay: 15 },
+                { target: 100, delay: 8 },
+            ];
+            
+            let currentProgress = 0;
+            let stageIndex = 0;
+            
+            function animateStage() {
+                if (stageIndex >= stages.length) {
+                    setTimeout(() => {
+                        window.location.href = 'tech-solution.html';
+                    }, 300);
+                    return;
+                }
+                
+                const stage = stages[stageIndex];
+                
+                // 如果是停顿阶段，直接等待后进入下一阶段
+                if (stage.pause) {
+                    setTimeout(() => {
+                        stageIndex++;
+                        animateStage();
+                    }, stage.delay);
+                    return;
+                }
+                
+                const timer = setInterval(() => {
+                    currentProgress += 1;
+                    progressBar.style.width = currentProgress + '%';
+                    progressText.textContent = Math.round(currentProgress) + '%';
+                    
+                    if (currentProgress >= stage.target) {
+                        clearInterval(timer);
+                        stageIndex++;
+                        setTimeout(animateStage, stage.delay);
+                    }
+                }, 30);
+            }
+            
+            animateStage();
+        }
+
+        // ===== 下一步 =====
+        function handleNext() {
+            const total = requirements.length;
+            const covered = requirements.filter(r => r.status === 'covered').length;
+            const rate = Math.round((covered / total) * 100);
+            
+            if (rate === 100) {
+                showGeneratingProgress();
+            } else {
+                openCoverageWarningModal(rate, covered, total);
+            }
+        }
+
+        // ===== 覆盖率未达标提示弹层 =====
+        function openCoverageWarningModal(rate, covered, total) {
+            const modal = document.getElementById('aiModal');
+            const content = document.getElementById('aiModalContent');
+            const pending = total - covered;
+            
+            content.innerHTML = `
+                <div style="padding: 20px 0;">
+                    <h3 style="font-size:18px; font-weight:600; color:#1a1a2e; margin-bottom:12px; text-align:left;">覆盖率未达标</h3>
+                    <p style="font-size:14px; color:#6b7280; margin-bottom:20px; text-align:left;">
+                        当前需求覆盖率为 <strong style="color:#d97706; font-size:16px;">${rate}%</strong>，
+                        还有 <strong style="color:#d97706;">${pending}</strong> 项需求未覆盖。
+                    </p>
+                    <div style="display:flex; gap:12px; justify-content:flex-end;">
+                        <button class="btn-modal-cancel" onclick="closeAiModal()">返回修改</button>
+                        <button class="btn-modal-confirm" onclick="forceNext()" style="background:#d97706;">仍要继续</button>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('show');
+        }
+
+        function forceNext() {
+            closeAiModal();
+            showGeneratingProgress();
+        }
+
+        // ===== Toast =====
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 2500);
+        }
+
+        // 点击弹窗外部关闭
+        document.getElementById('aiModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAiModal();
+        });
+
+        // 初始化
+        renderTable();
+        updateStats();
+    </script>
+
+</body>
+</html>

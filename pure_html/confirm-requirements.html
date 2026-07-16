@@ -1,0 +1,1533 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBridge - 需求清单确认</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f7fa;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        /* ===== 顶部导航栏 ===== */
+        .navbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; height: 56px; background: #fff;
+            border-bottom: 1px solid #e8ecf1; position: sticky; top: 0; z-index: 100;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 8px; }
+        .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .logo-text { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .logo-text .brand { color: #0052cc; }
+        .nav-links { display: flex; align-items: center; gap: 24px; }
+        .nav-links a {
+            text-decoration: none; color: #6b7280; font-size: 14px;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; }
+        .navbar-right { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: #2563eb; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 500;
+        }
+
+        /* ===== 步骤指示器（4步） ===== */
+        .steps-bar {
+            padding: 20px 40px; background: #fff;
+            border-bottom: 1px solid #e8ecf1;
+        }
+        .steps-container {
+            max-width: 900px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .step-item { display: flex; align-items: center; gap: 8px; }
+        .step-circle {
+            width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 600; flex-shrink: 0;
+        }
+        .step-circle.done { background: #16a34a; color: #fff; }
+        .step-circle.current { background: #2563eb; color: #fff; }
+        .step-circle.pending { background: #e5e7eb; color: #9ca3af; }
+        .step-label { font-size: 14px; color: #6b7280; white-space: nowrap; }
+        .step-label.current { color: #2563eb; font-weight: 500; }
+        .step-label.done { color: #16a34a; }
+        .step-line {
+            width: 80px; height: 2px; margin: 0 6px;
+            background: #e5e7eb; flex-shrink: 0;
+        }
+        .step-line.done { background: #16a34a; }
+        .step-line.current { background: linear-gradient(90deg, #16a34a, #e5e7eb); }
+
+        /* ===== 主内容区 ===== */
+        .main-content { max-width: 1100px; margin: 0 auto; padding: 28px 40px 100px; }
+
+        .back-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            color: #6b7280; font-size: 14px; text-decoration: none;
+            margin-bottom: 16px; transition: color 0.2s;
+        }
+        .back-link:hover { color: #2563eb; }
+        .back-link svg { width: 16px; height: 16px; fill: #6b7280; }
+        .back-link:hover svg { fill: #2563eb; }
+
+        .page-title { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 6px; }
+        .page-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 24px; }
+
+        /* ===== 需求背景卡片 ===== */
+        .bg-card {
+            background: #fff; border: 1px solid #e8ecf1; border-radius: 12px;
+            padding: 24px; margin-bottom: 20px;
+        }
+        .bg-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .bg-card-header-left {
+            display: flex; align-items: center; gap: 8px;
+        }
+        .bg-card-header svg { width: 20px; height: 20px; fill: #2563eb; }
+        .bg-card-header h3 { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .btn-bg-edit {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 6px 12px; border-radius: 6px; font-size: 13px;
+            cursor: pointer; transition: all 0.2s; border: 1px solid #d1d5db;
+            background: #fff; color: #6b7280;
+        }
+        .btn-bg-edit:hover { border-color: #2563eb; color: #2563eb; }
+        .btn-bg-edit svg { width: 14px; height: 14px; fill: #6b7280; }
+        .btn-bg-edit:hover svg { fill: #2563eb; }
+        .bg-card-desc-editable {
+            width: 100%; min-height: 80px; padding: 12px 14px;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; font-family: inherit; line-height: 1.7;
+            color: #374151; resize: vertical; outline: none;
+            transition: border-color 0.2s; display: none;
+        }
+        .bg-card-desc-editable:focus { border-color: #2563eb; }
+        .bg-card-desc-edit {
+            display: flex; gap: 8px; margin-top: 10px; display: none;
+        }
+        .bg-card-desc-edit .btn-save-desc {
+            padding: 6px 16px; background: #2563eb; color: #fff;
+            border: none; border-radius: 6px; font-size: 13px; font-weight: 500;
+            cursor: pointer;
+        }
+        .bg-card-desc-edit .btn-save-desc:hover { background: #1d4ed8; }
+        .bg-card-desc-edit .btn-cancel-desc {
+            padding: 6px 16px; background: #fff; color: #374151;
+            border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px;
+            cursor: pointer;
+        }
+        .bg-card-desc-edit .btn-cancel-desc:hover { border-color: #9ca3af; }
+        .bg-card-desc {
+            font-size: 14px; color: #6b7280; line-height: 1.7;
+            margin-bottom: 20px; padding-bottom: 16px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        .bg-info-row {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+        }
+        .bg-info-item label {
+            display: block; font-size: 12px; color: #9ca3af; margin-bottom: 4px;
+        }
+        .bg-info-item span {
+            font-size: 14px; color: #1a1a2e; font-weight: 500;
+        }
+
+        /* ===== 说明区域 ===== */
+        .explain-row {
+            display: flex; flex-direction: column; gap: 6px;
+            margin-bottom: 20px;
+        }
+        .explain-tip {
+            background: #f8f9fb; border-radius: 6px;
+            padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+        }
+        .explain-tip-icon {
+            width: 16px; height: 16px; flex-shrink: 0;
+        }
+        .explain-tip-icon svg { width: 16px; height: 16px; }
+        .explain-tip-content {
+            flex: 1; font-size: 12px; color: #6b7280; line-height: 1.5;
+        }
+        .explain-tip-content strong { color: #2563eb; font-weight: 600; }
+        .explain-tip-content .tag-inline {
+            display: inline-block; padding: 1px 6px; border-radius: 3px;
+            font-size: 11px; font-weight: 500; margin: 0 2px;
+        }
+        .tag-inline-green { background: #dcfce7; color: #16a34a; }
+        .tag-inline-blue { background: #dbeafe; color: #2563eb; }
+        .tag-inline-orange { background: #fef3c7; color: #d97706; }
+        .tag-inline-red { background: #fee2e2; color: #ef4444; }
+
+        /* ===== 统计卡片 ===== */
+        .stats-row {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #fff; border: 1px solid #e8ecf1; border-radius: 12px;
+            padding: 20px 24px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .stat-info .stat-label { font-size: 13px; color: #6b7280; margin-bottom: 4px; }
+        .stat-info .stat-value { font-size: 28px; font-weight: 700; color: #1a1a2e; }
+        .stat-icon {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .stat-icon svg { width: 20px; height: 20px; }
+        .stat-icon-green { background: #dcfce7; }
+        .stat-icon-green svg { fill: #16a34a; }
+        .stat-icon-orange { background: #fef3c7; }
+        .stat-icon-orange svg { fill: #d97706; }
+        .stat-icon-blue { background: #dbeafe; }
+        .stat-icon-blue svg { fill: #2563eb; }
+
+        /* ===== 已确认需求 ===== */
+        .section-card {
+            background: #fff; border: 1px solid #e8ecf1; border-radius: 12px;
+            margin-bottom: 20px; overflow: hidden;
+        }
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 24px; border-bottom: 1px solid #f0f2f5;
+        }
+        .section-header-left {
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-toggle {
+            cursor: pointer; font-size: 14px; color: #6b7280;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .section-toggle svg { width: 16px; height: 16px; fill: #16a34a; }
+        .toggle-arrow {
+            fill: #6b7280 !important;
+            transition: transform 0.2s ease;
+        }
+        .toggle-arrow.expanded {
+            transform: rotate(180deg);
+        }
+        .section-toggle .count-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 2px 8px; border-radius: 10px;
+            background: #dcfce7; color: #16a34a;
+            font-size: 12px; font-weight: 500;
+        }
+        .btn-add {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 8px 16px; background: #2563eb; color: #fff;
+            border: none; border-radius: 8px; font-size: 13px; font-weight: 500;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .btn-add:hover { background: #1d4ed8; }
+        .btn-add svg { width: 14px; height: 14px; fill: #fff; }
+
+        .req-item {
+            padding: 16px 24px; border-bottom: 1px solid #f0f2f5;
+            display: flex; align-items: flex-start; justify-content: space-between;
+        }
+        .req-item:last-child { border-bottom: none; }
+        .req-item-left { flex: 1; }
+        .req-tags { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .req-id {
+            padding: 2px 8px; border-radius: 4px;
+            background: #dbeafe; color: #2563eb;
+            font-size: 12px; font-weight: 600;
+        }
+        .req-name {
+            font-size: 14px; font-weight: 700; color: #374151;
+        }
+        .req-tag {
+            padding: 2px 8px; border-radius: 4px;
+            font-size: 12px; font-weight: 500;
+        }
+        .tag-module { background: #ede9fe; color: #7c3aed; }
+        .tag-feature { background: #fce7f3; color: #db2777; }
+        .tag-note { background: #fef3c7; color: #d97706; }
+        .tag-ai { background: #e0e7ff; color: #4f46e5; }
+        .tag-error { background: #fee2e2; color: #ef4444; }
+        .tag-arch { background: #dbeafe; color: #2563eb; }
+        .tag-api { background: #dcfce7; color: #16a34a; }
+        .tag-ux { background: #f3e8ff; color: #9333ea; }
+        .tag-custom { background: #f3f4f6; color: #374151; }
+        .req-desc { font-size: 14px; color: #374151; line-height: 1.6; margin-bottom: 6px; }
+        .req-meta { font-size: 12px; color: #9ca3af; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .req-meta .confidence {
+            display: inline-block; padding: 2px 8px; border-radius: 4px;
+            font-size: 12px; font-weight: 500; min-width: 52px; text-align: center;
+        }
+        .confidence-high { background: #dcfce7; color: #16a34a; }
+        .confidence-medium { background: #dbeafe; color: #2563eb; }
+        .confidence-low { background: #fef3c7; color: #d97706; }
+        .confidence-very-low { background: #fee2e2; color: #ef4444; }
+        .req-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: 16px; }
+        .btn-req {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 6px 12px; border-radius: 6px; font-size: 13px;
+            cursor: pointer; transition: all 0.2s; border: 1px solid #d1d5db;
+            background: #fff; color: #374151;
+        }
+        .btn-req:hover { border-color: #2563eb; color: #2563eb; }
+        .btn-req svg { width: 14px; height: 14px; fill: #6b7280; }
+        .btn-req:hover svg { fill: #2563eb; }
+        .btn-req-delete { border-color: #fecaca; color: #ef4444; }
+        .btn-req-delete:hover { background: #fef2f2; border-color: #ef4444; }
+        .btn-req-delete svg { fill: #ef4444; }
+
+        /* ===== 待处理异常项 ===== */
+        .exception-section {
+            margin-bottom: 20px;
+        }
+        .exception-title {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 16px; font-weight: 600; color: #1a1a2e;
+            margin-bottom: 16px;
+        }
+        .exception-title svg { width: 20px; height: 20px; fill: #f59e0b; }
+        .exception-title strong { color: #f59e0b; }
+        .exc-card {
+            background: #fff; border: 1px solid #fde68a; border-radius: 12px;
+            padding: 24px; margin-bottom: 16px;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+        .exc-card:last-child { margin-bottom: 0; }
+        .exc-card.accepted {
+            background: #f0fdf4; border-color: #bbf7d0;
+        }
+        .exc-card.rejected {
+            background: #fef2f2; border-color: #fecaca;
+        }
+        .exc-card.confirmed-input {
+            background: #f0fdf4; border-color: #bbf7d0;
+        }
+        .exc-card-header {
+            display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px;
+        }
+        .exc-icon-circle {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: #fef3c7; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .exc-icon-circle svg { width: 18px; height: 18px; fill: #d97706; }
+        .exc-card-info { flex: 1; }
+        .exc-card-name { font-size: 16px; font-weight: 600; color: #1a1a2e; margin-bottom: 4px; }
+        .exc-card-confidence {
+            display: inline-block; padding: 2px 8px; border-radius: 4px;
+            font-size: 12px; font-weight: 500; min-width: 52px; text-align: center;
+            margin-bottom: 6px;
+        }
+        .exc-card-confidence.confidence-low { background: #fef3c7; color: #d97706; }
+        .exc-card-confidence.confidence-very-low { background: #fee2e2; color: #ef4444; }
+        .exc-card-confidence.cannot-judge { background: #fee2e2; color: #ef4444; }
+        .exc-card-reason { font-size: 14px; color: #6b7280; }
+        .exc-actions { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+        .btn-exc {
+            padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: all 0.2s; border: none;
+        }
+        .btn-exc-accept { background: #16a34a; color: #fff; }
+        .btn-exc-accept:hover { background: #15803d; }
+        .btn-exc-reject { background: #ef4444; color: #fff; }
+        .btn-exc-reject:hover { background: #dc2626; }
+        .btn-exc-reject.active { background: #f3f4f6; color: #374151; }
+        .btn-exc-reject.active:hover { background: #e5e7eb; }
+        .btn-exc-edit { background: #fff; color: #6b7280; border: 1px solid #d1d5db; }
+        .btn-exc-edit:hover { border-color: #9ca3af; color: #374151; }
+        .btn-exc-confirm { background: #2563eb; color: #fff; }
+        .btn-exc-confirm:hover { background: #1d4ed8; }
+
+        /* 输入框区域 */
+        .exc-input-area {
+            background: #f8f9fb; border: 1px solid #e8ecf1; border-radius: 8px;
+            padding: 20px; margin-top: 16px;
+        }
+        .exc-input-label { font-size: 14px; color: #374151; margin-bottom: 10px; font-weight: 500; }
+        .exc-input-field {
+            width: 100%; padding: 12px 16px; border: 1px solid #d1d5db;
+            border-radius: 8px; font-size: 14px; color: #374151;
+            outline: none; transition: border-color 0.2s;
+        }
+        .exc-input-field:focus { border-color: #2563eb; }
+        .exc-input-field::placeholder { color: #9ca3af; }
+
+        /* ===== 需求明确度筛选 ===== */
+        .filter-bar {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 20px;
+        }
+        .filter-bar-label { font-size: 14px; color: #6b7280; }
+        .filter-bar-btn {
+            padding: 6px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
+            cursor: pointer; transition: all 0.2s; border: 1px solid #d1d5db;
+            background: #fff; color: #374151;
+        }
+        .filter-bar-btn:hover { border-color: #2563eb; color: #2563eb; }
+        .filter-bar-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+        /* ===== 修改需求弹窗 ===== */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4); z-index: 200;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #fff; border-radius: 12px; padding: 28px; width: 520px; max-width: 90vw; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+        .modal-header h3 { font-size: 18px; font-weight: 700; color: #1a1a2e; }
+        .modal-close { background: none; border: none; font-size: 22px; color: #9ca3af; cursor: pointer; }
+        .modal-close:hover { color: #374151; }
+        .modal-body .modal-field { margin-bottom: 20px; }
+        .modal-body .modal-field label { display: block; font-size: 14px; color: #6b7280; margin-bottom: 6px; }
+        .modal-body .modal-field .field-value { font-size: 15px; color: #1a1a2e; font-weight: 500; }
+        .modal-body .modal-field textarea {
+            width: 100%; min-height: 100px; padding: 12px 14px;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; font-family: inherit; resize: vertical;
+            outline: none; transition: border-color 0.2s;
+        }
+        .modal-body .modal-field textarea:focus { border-color: #2563eb; }
+        .modal-body .modal-field textarea::placeholder { color: #9ca3af; }
+        .modal-body .modal-field input {
+            width: 100%; padding: 12px 14px; border: 1px solid #d1d5db;
+            border-radius: 8px; font-size: 14px; outline: none;
+            transition: border-color 0.2s;
+        }
+        .modal-body .modal-field input:focus { border-color: #2563eb; }
+        .modal-body .modal-field input::placeholder { color: #9ca3af; }
+        .modal-body .modal-field .radio-group {
+            display: flex; align-items: center; gap: 24px;
+        }
+        .modal-body .modal-field .radio-group label {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 14px; color: #374151; cursor: pointer;
+        }
+        .modal-body .modal-field .radio-group input[type="radio"] {
+            width: 18px; height: 18px; accent-color: #2563eb; cursor: pointer;
+            margin: 0;
+        }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+        .modal-footer button { padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .btn-modal-cancel { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+        .btn-modal-cancel:hover { border-color: #9ca3af; }
+        .btn-modal-save { background: #2563eb; color: #fff; border: none; }
+        .btn-modal-save:hover { background: #1d4ed8; }
+
+        /* ===== 底部操作栏 ===== */
+        .bottom-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #fff; border-top: 1px solid #e8ecf1;
+            padding: 16px 40px; display: flex; align-items: center; justify-content: space-between;
+            z-index: 100;
+        }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; background: #fff; color: #374151;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-back:hover { border-color: #2563eb; color: #2563eb; }
+        .btn-back svg { width: 16px; height: 16px; fill: #374151; }
+        .btn-back:hover svg { fill: #2563eb; }
+        .bottom-bar-right { display: flex; align-items: center; gap: 16px; }
+        .pending-count { font-size: 14px; color: #6b7280; }
+        .pending-count strong { color: #d97706; }
+        .btn-next {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 24px; background: #2563eb; color: #fff;
+            border: none; border-radius: 8px; font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .btn-next:hover { background: #1d4ed8; }
+        .btn-next svg { width: 16px; height: 16px; fill: #fff; }
+
+        /* ===== 生成方案进度弹层 ===== */
+        .generating-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .generating-overlay.show {
+            display: flex;
+        }
+        .generating-modal {
+            background: #fff;
+            border-radius: 16px;
+            padding: 40px 60px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            min-width: 400px;
+        }
+        .generating-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 12px;
+        }
+        .generating-desc {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 24px;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        .progress-text {
+            font-size: 14px;
+            color: #2563eb;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="index.html" class="logo">
+                <img src="data:image/webp;base64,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AABYTVAACwMAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQyIDc5LjE2MDkyNCwgMjAxNy8wNy8xMy0wMTowNjozOSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpGM0Q0MEZGNUFCODgxMUVBQTkxMEE3NjY5ODVFOUI2MiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpGM0Q0MEZGNkFCODgxMUVBQTkxMEE3NjY5ODVFOUI2MiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOkYzRDQwRkYzQUI4ODExRUFBOTEwQTc2Njk4NUU5QjYyIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOkYzRDQwRkY0QUI4ODExRUFBOTEwQTc2Njk4NUU5QjYyIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+AA==" alt="Midea" style="height:24px;">
+                <span class="logo-text">TechBridge</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" onclick="window.location.href='index.html'; return false;">首页</a>
+                <a href="my-projects.html" onclick="window.location.href='my-projects.html'; return false;">我的方案</a>
+                <a href="记忆空间 - 知识库管理 - Midea TechBridge (1).html" onclick="window.location.href=encodeURI('记忆空间 - 知识库管理 - Midea TechBridge (1).html'); return false;">记忆空间</a>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <div class="avatar">J</div>
+        </div>
+    </nav>
+
+    <!-- 步骤指示器（4步） -->
+    <div class="steps-bar">
+        <div class="steps-container">
+            <div class="step-item">
+                <div class="step-circle done">✓</div>
+                <span class="step-label done">上传</span>
+            </div>
+            <div class="step-line done"></div>
+            <div class="step-item">
+                <div class="step-circle current">2</div>
+                <span class="step-label current">需求</span>
+            </div>
+            <div class="step-line current"></div>
+            <div class="step-item">
+                <div class="step-circle pending">3</div>
+                <span class="step-label">覆盖</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item">
+                <div class="step-circle pending">4</div>
+                <span class="step-label">方案</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+
+        <h1 class="page-title">需求清单确认</h1>
+        <p class="page-subtitle">AI已自动解析PRD并提取需求清单，请确认、编辑或手动添加需求项</p>
+
+        <!-- 需求背景 -->
+        <div class="bg-card">
+            <div class="bg-card-header">
+                <div class="bg-card-header-left">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg>
+                    <h3>需求背景</h3>
+                </div>
+                <button class="btn-bg-edit" onclick="editBgDesc()">
+                    <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                    编辑
+                </button>
+            </div>
+            <div class="bg-card-desc" id="bgDescDisplay">
+                美云销是美的集团面向内销市场的渠道管理平台，现有客户管理、门店管理、任务管理三个独立模块，分别由内部运营人员和渠道客户使用。当前系统面临审批流程割裂、数据孤岛严重、消息通知缺失、业务数据不一致四大痛点，导致人工操作繁琐、决策缺乏支撑、异常无法及时响应。v2.0版本通过新增审批流程引擎、业务集成服务、消息通知中心、数据统计分析等六大模块，目标将业务流程自动化率提升至80%，客户开通效率提升67%。
+            </div>
+            <textarea class="bg-card-desc-editable" id="bgDescEdit"></textarea>
+            <div class="bg-card-desc-edit" id="bgDescEditBtns">
+                <button class="btn-save-desc" onclick="saveBgDesc()">保存</button>
+                <button class="btn-cancel-desc" onclick="cancelBgDesc()">取消</button>
+            </div>
+            <div class="bg-info-row">
+                <div class="bg-info-item">
+                    <label>PRD文档</label>
+                    <span>美云销v2.0产品需求文档</span>
+                </div>
+                <div class="bg-info-item">
+                    <label>业务线</label>
+                    <span>内销渠道管理</span>
+                </div>
+                <div class="bg-info-item">
+                    <label>解析时间</label>
+                    <span>2分钟前</span>
+                </div>
+                <div class="bg-info-item">
+                    <label>提交人</label>
+                    <span>产品经理</span>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- 统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-info">
+                    <div class="stat-label">已确认需求</div>
+                    <div class="stat-value">15</div>
+                </div>
+                <div class="stat-icon stat-icon-green">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <div class="stat-label">待处理异常项</div>
+                    <div class="stat-value">3</div>
+                </div>
+                <div class="stat-icon stat-icon-orange">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <div class="stat-label">总需求数</div>
+                    <div class="stat-value">18</div>
+                </div>
+                <div class="stat-icon stat-icon-blue">
+                    <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 说明区域 -->
+        <div class="explain-row">
+            <div class="explain-tip">
+                <div class="explain-tip-icon">
+                    <svg viewBox="0 0 24 24" fill="#2563eb"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                </div>
+                <div class="explain-tip-content">
+                    <strong>需求明确度说明：</strong>
+                    <span class="tag-inline tag-inline-green">&gt;90%</span> 强关联自动确认 |
+                    <span class="tag-inline tag-inline-blue">70-90%</span> 有历史案例自动确认 |
+                    <span class="tag-inline tag-inline-orange">50-70%</span> 弱关联需PM确认 |
+                    <span class="tag-inline tag-inline-red">&lt;50%</span> 不展示或可选
+                </div>
+            </div>
+            <div class="explain-tip">
+                <div class="explain-tip-icon">
+                    <svg viewBox="0 0 24 24" fill="#d97706"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                </div>
+                <div class="explain-tip-content">
+                    <strong>待确认说明：</strong>当前有 <strong>3项</strong> 低明确度需求，需人工确认后方可继续。可选择确认纳入/排除/修改，AI会根据您的反馈优化判断。
+                </div>
+            </div>
+        </div>
+
+        <!-- 已确认需求 -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-header-left">
+                    <span class="section-toggle" onclick="toggleSection('confirmedList')">
+                        <svg class="toggle-arrow" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                        已确认需求
+                        <span class="count-badge">15项</span>
+                    </span>
+                </div>
+                <button class="btn-add" onclick="openAddModal()">
+                    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    手动添加
+                </button>
+            </div>
+            <div id="confirmedList" style="display: none;">
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-001</span><span class="req-name">审批流程配置</span></div>
+                        <div class="req-desc">支持5种审批流程模板（客户开通、客户授信调整、门店开业、门店变更、门店关闭），支持多级审批和条件分支配置</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.1.2节</span><span class="confidence confidence-high">需求明确度：95%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-001')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-001')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-002</span><span class="req-name">审批实例管理</span></div>
+                        <div class="req-desc">跟踪每个审批流程的执行状态，记录业务关联信息、流程状态、申请数据，支持JSON格式存储</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.1.2节</span><span class="confidence confidence-high">需求明确度：93%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-002')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-002')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-003</span><span class="req-name">客户开通审批集成</span></div>
+                        <div class="req-desc">创建客户后自动触发审批流程：创建客户→自动创建审批实例→自动创建审核任务→通知审核专员→多级审批→更新状态</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.1.2节</span><span class="confidence confidence-high">需求明确度：87%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-003')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-003')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-004</span><span class="req-name">客户统计大屏</span></div>
+                        <div class="req-desc">展示客户总数、按类型/状态分布、授信总额、余额、本月新增、增长率等核心指标</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.2.2节</span><span class="confidence confidence-high">需求明确度：92%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-004')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-004')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-005</span><span class="req-name">数据看板</span></div>
+                        <div class="req-desc">提供5类数据看板：运营总览、客户分析、门店分布、任务效率、区域对比，支持图表展示和数据钻取</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.2.2节</span><span class="confidence confidence-high">需求明确度：90%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-005')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-005')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-006</span><span class="req-name">站内信通知</span></div>
+                        <div class="req-desc">支持实时推送、消息列表、未读标记、消息详情，任务分配和审批待办自动发送站内信</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.3.2节</span><span class="confidence confidence-high">需求明确度：90%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-006')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-006')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-007</span><span class="req-name">消息触发机制</span></div>
+                        <div class="req-desc">8种业务事件自动触发通知：创建任务、任务转派、任务逾期、发起审批、审批通过/拒绝、客户开通、门店开业</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.3.2节</span><span class="confidence confidence-high">需求明确度：91%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-007')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-007')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-009</span><span class="req-name">数据校验服务</span></div>
+                        <div class="req-desc">跨模块数据校验：创建门店时校验客户是否存在且活跃，创建任务时校验关联实体是否存在且有效</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.4.2节</span><span class="confidence confidence-high">需求明确度：92%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-009')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-009')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-011</span><span class="req-name">业务操作日志</span></div>
+                        <div class="req-desc">记录客户/门店/任务的创建/更新/删除、审批操作，包含操作人、数据变更前后对比（JSON）、IP地址、操作时间</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.5.2节</span><span class="confidence confidence-high">需求明确度：93%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-011')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-011')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-012</span><span class="req-name">日志查询</span></div>
+                        <div class="req-desc">支持按时间范围、操作人、模块、操作类型等多维度查询，支持按资源查询操作历史，支持导出Excel/CSV</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.5.2节</span><span class="confidence confidence-high">需求明确度：91%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-012')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-012')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-013</span><span class="req-name">客户批量导入</span></div>
+                        <div class="req-desc">支持下载Excel模板→填写数据→上传文件→数据校验→导入，单次最多1000条，支持导入状态查询</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.6.2节</span><span class="confidence confidence-high">需求明确度：91%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-013')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-013')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-014</span><span class="req-name">数据导出</span></div>
+                        <div class="req-desc">支持客户、门店、任务、审批记录、操作日志等数据导出为Excel格式，支持按时间范围、状态、区域等条件筛选</div>
+                        <div class="req-meta"><span>📄 来源：PRD第5.6.2节</span><span class="confidence confidence-high">需求明确度：89%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-014')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-014')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+                <div class="req-item">
+                    <div class="req-item-left">
+                        <div class="req-tags"><span class="req-id">REQ-015</span><span class="req-name">门店数据校验</span></div>
+                        <div class="req-desc">创建门店时校验关联客户是否存在且状态为活跃，防止创建孤儿数据，确保跨模块数据一致性</div>
+                        <div class="req-meta"><span>📄 来源：PRD第4.2节</span><span class="confidence confidence-high">需求明确度：94%</span></div>
+                    </div>
+                    <div class="req-actions">
+                        <button class="btn-req" onclick="editReq('REQ-015')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> 编辑</button>
+                        <button class="btn-req btn-req-delete" onclick="deleteReq('REQ-015')"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> 删除</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 待处理异常项 -->
+        <div class="exception-section">
+            <div class="exception-title">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                以下 <strong>3</strong> 条需要您确认：
+            </div>
+
+            <!-- REQ-008 -->
+            <div class="exc-card">
+                <div class="exc-card-header">
+                    <div class="exc-icon-circle">
+                        <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+                    </div>
+                    <div class="exc-card-info">
+                        <div class="exc-card-name">REQ-008 统一API网关</div>
+                        <span class="exc-card-confidence confidence-low">需求明确度：68%</span>
+                        <div class="exc-card-reason">原因：提供统一入口（Port:8000），支持路由转发、负载均衡、接口聚合，但具体网关技术选型和限流策略未明确</div>
+                    </div>
+                </div>
+                <div class="exc-actions">
+                    <button class="btn-exc btn-exc-accept" onclick="handleExcAction(this, 'accept')">✓ 确认纳入</button>
+                    <button class="btn-exc btn-exc-reject" onclick="handleExcAction(this, 'reject')">✕ 排除</button>
+                    <button class="btn-exc btn-exc-edit" onclick="handleExcAction(this, 'edit')"> 修改</button>
+                </div>
+            </div>
+
+            <!-- REQ-010 -->
+            <div class="exc-card">
+                <div class="exc-card-header">
+                    <div class="exc-icon-circle">
+                        <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+                    </div>
+                    <div class="exc-card-info">
+                        <div class="exc-card-name">REQ-010 业务编排服务</div>
+                        <span class="exc-card-confidence confidence-low">需求明确度：65%</span>
+                        <div class="exc-card-reason">原因：协调多模块完成复杂业务流程，但具体编排引擎和失败回滚策略未明确</div>
+                    </div>
+                </div>
+                <div class="exc-actions">
+                    <button class="btn-exc btn-exc-accept" onclick="handleExcAction(this, 'accept')">✓ 确认纳入</button>
+                    <button class="btn-exc btn-exc-reject" onclick="handleExcAction(this, 'reject')">✕ 排除</button>
+                    <button class="btn-exc btn-exc-edit" onclick="handleExcAction(this, 'edit')"> 修改</button>
+                </div>
+            </div>
+
+            <!-- REQ-016 -->
+            <div class="exc-card">
+                <div class="exc-card-header">
+                    <div class="exc-icon-circle">
+                        <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+                    </div>
+                    <div class="exc-card-info">
+                        <div class="exc-card-name">REQ-016 任务自动创建</div>
+                        <span class="exc-card-confidence confidence-low">需求明确度：62%</span>
+                        <div class="exc-card-reason">原因：审批流程中自动创建审核/审批任务，分配给对应角色，自动发送通知，但任务SLA预警规则未明确</div>
+                    </div>
+                </div>
+                <div class="exc-actions">
+                    <button class="btn-exc btn-exc-accept" onclick="handleExcAction(this, 'accept')">✓ 确认纳入</button>
+                    <button class="btn-exc btn-exc-reject" onclick="handleExcAction(this, 'reject')">✕ 排除</button>
+                    <button class="btn-exc btn-exc-edit" onclick="handleExcAction(this, 'edit')"> 修改</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 底部操作栏 -->
+    <div class="bottom-bar">
+        <button class="btn-back" onclick="window.location.href='new-project.html'">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            返回上一步
+        </button>
+        <div class="bottom-bar-right">
+            <span class="pending-count"><strong>3</strong> 项异常待处理</span>
+            <button class="btn-next" onclick="handleNextStep()">
+                继续下一步
+                <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 修改需求弹窗 -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>修改需求</h3>
+                <button class="modal-close" onclick="closeEditModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-field">
+                    <label>需求编号：</label>
+                    <div class="field-value" id="modalReqId">FR-005 多语言支持</div>
+                </div>
+                <div class="modal-field">
+                    <label>需求内容：</label>
+                    <textarea placeholder="请输入修改后的需求内容..." id="modalReqContent"></textarea>
+                </div>
+                <div class="modal-field">
+                    <label>优先级：</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="priority" value="high"> 高</label>
+                        <label><input type="radio" name="priority" value="medium" checked> 中</label>
+                        <label><input type="radio" name="priority" value="low"> 低</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="closeEditModal()">取消</button>
+                <button class="btn-modal-save" onclick="saveEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal" style="width: 400px;">
+            <div class="modal-header">
+                <h3>确认删除</h3>
+                <button class="modal-close" onclick="closeDeleteModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 14px; color: #374151; line-height: 1.6;">
+                    确定要删除需求 <strong id="deleteReqId"></strong> 吗？删除后不可恢复。
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="closeDeleteModal()">取消</button>
+                <button class="btn-modal-save" style="background: #ef4444;" onclick="confirmDeleteReq()">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑需求弹窗 -->
+    <div class="modal-overlay" id="editReqModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>编辑需求</h3>
+                <button class="modal-close" onclick="closeEditReqModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-field">
+                    <label>需求编号：</label>
+                    <div class="field-value" id="editReqId"></div>
+                </div>
+                <div class="modal-field">
+                    <label>需求内容：</label>
+                    <textarea placeholder="请输入需求内容..." id="editReqContent"></textarea>
+                </div>
+                <div class="modal-field">
+                    <label>来源说明：</label>
+                    <input type="text" placeholder="如：PRD第X节" id="editReqSource">
+                    <div style="margin-top: 8px; font-size: 13px; color: #6b7280;">
+                        需求明确度：<span id="editReqConfidence" style="font-weight: 500;"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="closeEditReqModal()">取消</button>
+                <button class="btn-modal-save" onclick="saveEditReq()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 手动添加需求弹窗 -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>手动添加需求</h3>
+                <button class="modal-close" onclick="closeAddModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-field">
+                    <label>需求内容：</label>
+                    <textarea placeholder="请输入需求内容..." id="addReqContent"></textarea>
+                </div>
+                <div class="modal-field">
+                    <label>来源说明（可选）：</label>
+                    <input type="text" placeholder="如：PRD第X节 / 用户反馈 / 会议讨论" id="addReqSource">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="closeAddModal()">取消</button>
+                <button class="btn-modal-save" onclick="saveAddReq()">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 异常待处理警告弹层 -->
+    <div class="modal-overlay" id="warningModal">
+        <div class="modal" style="width: 420px;">
+            <div class="modal-header">
+                <h3>异常待处理</h3>
+                <button class="modal-close" onclick="closeWarningModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 14px; color: #374151; line-height: 1.6; margin-bottom: 12px;">
+                    当前还有 <strong id="warningPendingCount" style="color: #d97706; font-size: 16px;">0</strong> 项异常待处理。
+                </p>
+                <p style="font-size: 13px; color: #6b7280; line-height: 1.6;">
+                    建议先处理完所有异常项，或将其确认纳入/排除后再继续下一步。
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="closeWarningModal()">返回处理</button>
+                <button class="btn-modal-save" style="background: #d97706;" onclick="forceNextStep()">仍要继续</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 生成方案进度弹层 -->
+    <div class="generating-overlay" id="generatingModal">
+        <div class="generating-modal">
+            <div class="generating-title">正在生成技术方案</div>
+            <div class="generating-desc">AI正在分析需求并检查覆盖情况，请稍候...</div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">0%</div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 生成方案进度弹层 =====
+        function showGeneratingProgress() {
+            const modal = document.getElementById('generatingModal');
+            const progressBar = document.getElementById('progressBarFill');
+            const progressText = document.getElementById('progressText');
+            
+            modal.classList.add('show');
+            
+            // 柔和变速：渐进减速再加速（总时长约15秒，80%处停2秒）
+            const stages = [
+                { target: 20, delay: 40 },
+                { target: 40, delay: 100 },
+                { target: 55, delay: 180 },
+                { target: 68, delay: 260 },
+                { target: 80, delay: 180 },
+                { target: 80, delay: 2000, pause: true }, // 80%处停顿2秒
+                { target: 88, delay: 100 },
+                { target: 95, delay: 60 },
+                { target: 100, delay: 30 },
+            ];
+            
+            let currentProgress = 0;
+            let stageIndex = 0;
+            
+            function animateStage() {
+                if (stageIndex >= stages.length) {
+                    setTimeout(() => {
+                        window.location.href = 'requirement-coverage.html';
+                    }, 300);
+                    return;
+                }
+                
+                const stage = stages[stageIndex];
+                
+                // 如果是停顿阶段，直接等待后进入下一阶段
+                if (stage.pause) {
+                    setTimeout(() => {
+                        stageIndex++;
+                        animateStage();
+                    }, stage.delay);
+                    return;
+                }
+                
+                const timer = setInterval(() => {
+                    currentProgress += 1;
+                    progressBar.style.width = currentProgress + '%';
+                    progressText.textContent = Math.round(currentProgress) + '%';
+                    
+                    if (currentProgress >= stage.target) {
+                        clearInterval(timer);
+                        stageIndex++;
+                        setTimeout(animateStage, stage.delay);
+                    }
+                }, 30);
+            }
+            
+            animateStage();
+        }
+
+        // ===== 下一步校验 =====
+        function handleNextStep() {
+            // 统计未处理的异常项（既没有accepted也没有rejected类的exc-card）
+            const allExcCards = document.querySelectorAll('.exc-card');
+            const unprocessedCards = document.querySelectorAll('.exc-card:not(.accepted):not(.rejected)');
+            const pendingCount = unprocessedCards.length;
+            
+            if (pendingCount === 0) {
+                showGeneratingProgress();
+            } else {
+                document.getElementById('warningPendingCount').textContent = pendingCount;
+                document.getElementById('warningModal').classList.add('show');
+            }
+        }
+
+        function closeWarningModal() {
+            document.getElementById('warningModal').classList.remove('show');
+        }
+
+        function forceNextStep() {
+            closeWarningModal();
+            showGeneratingProgress();
+        }
+
+        // 折叠/展开已确认需求
+        function toggleSection(id) {
+            const el = document.getElementById(id);
+            const arrow = document.querySelector('.toggle-arrow');
+            if (el.style.display === 'none') {
+                el.style.display = 'block';
+                arrow.classList.add('expanded');
+            } else {
+                el.style.display = 'none';
+                arrow.classList.remove('expanded');
+            }
+        }
+
+        // 编辑需求背景
+        function editBgDesc() {
+            const display = document.getElementById('bgDescDisplay');
+            const edit = document.getElementById('bgDescEdit');
+            const btns = document.getElementById('bgDescEditBtns');
+            edit.value = display.textContent.trim();
+            display.style.display = 'none';
+            edit.style.display = 'block';
+            btns.style.display = 'flex';
+            edit.focus();
+        }
+
+        function saveBgDesc() {
+            const display = document.getElementById('bgDescDisplay');
+            const edit = document.getElementById('bgDescEdit');
+            const btns = document.getElementById('bgDescEditBtns');
+            display.textContent = edit.value;
+            display.style.display = 'block';
+            edit.style.display = 'none';
+            btns.style.display = 'none';
+        }
+
+        function cancelBgDesc() {
+            const display = document.getElementById('bgDescDisplay');
+            const edit = document.getElementById('bgDescEdit');
+            const btns = document.getElementById('bgDescEditBtns');
+            display.style.display = 'block';
+            edit.style.display = 'none';
+            btns.style.display = 'none';
+        }
+
+        // 异常项操作（可切换/撤销，联动数量）
+        function handleExcAction(btn, action) {
+            const card = btn.closest('.exc-card');
+            
+            const acceptBtn = card.querySelector('.btn-exc-accept');
+            const rejectBtn = card.querySelector('.btn-exc-reject');
+            
+            // 获取当前状态
+            const wasAccepted = card.classList.contains('accepted');
+            const wasRejected = card.classList.contains('rejected');
+            
+            // 撤销逻辑：如果点击的是已激活的按钮，则撤销
+            if (action === 'accept' && wasAccepted) {
+                card.classList.remove('accepted');
+                acceptBtn.textContent = '\u2713 确认纳入';
+                // 撤销纳入：已确认-1，待处理+1
+                updateExcStats(-1, 1, 0);
+                return;
+            }
+            if (action === 'reject' && wasRejected) {
+                card.classList.remove('rejected');
+                rejectBtn.classList.remove('active');
+                rejectBtn.textContent = '\u2715 排除';
+                // 撤销排除：待处理+1，总数+1
+                updateExcStats(0, 1, 1);
+                return;
+            }
+            
+            // 重置所有状态
+            card.classList.remove('accepted', 'rejected');
+            acceptBtn.textContent = '\u2713 确认纳入';
+            rejectBtn.textContent = '\u2715 排除';
+            rejectBtn.classList.remove('active');
+            
+            // 如果之前有状态，先撤销旧状态的影响
+            if (wasAccepted) {
+                updateExcStats(-1, 1, 0);
+            } else if (wasRejected) {
+                updateExcStats(0, 1, 1);
+            }
+            
+            // 设置新状态
+            if (action === 'accept') {
+                card.classList.add('accepted');
+                acceptBtn.textContent = '\u2713 已纳入';
+                // 确认纳入：已确认+1，待处理-1
+                updateExcStats(1, -1, 0);
+            } else if (action === 'reject') {
+                card.classList.add('rejected');
+                rejectBtn.classList.add('active');
+                rejectBtn.textContent = '\u2715 已排除';
+                // 排除：待处理-1，总数-1
+                updateExcStats(0, -1, -1);
+            } else if (action === 'edit') {
+                openEditModal(card);
+            }
+        }
+
+        // 更新异常项统计
+        function updateExcStats(confirmedDelta, pendingDelta, totalDelta) {
+            const statValues = document.querySelectorAll('.stat-value');
+            
+            // 已确认需求
+            const confirmed = parseInt(statValues[0].textContent);
+            const newConfirmed = Math.max(0, confirmed + confirmedDelta);
+            statValues[0].textContent = newConfirmed;
+            
+            // 待处理异常项
+            const pending = parseInt(statValues[1].textContent);
+            const newPending = Math.max(0, pending + pendingDelta);
+            statValues[1].textContent = newPending;
+            
+            // 总需求数
+            const total = parseInt(statValues[2].textContent);
+            const newTotal = Math.max(0, total + totalDelta);
+            statValues[2].textContent = newTotal;
+            
+            const countBadge = document.querySelector('.count-badge');
+            if (countBadge) {
+                countBadge.textContent = newConfirmed + '项';
+            }
+            
+            // 更新底部操作栏的待处理数量
+            const pendingCount = document.querySelector('.pending-count strong');
+            if (pendingCount) {
+                pendingCount.textContent = newPending;
+            }
+        }
+        // 保存当前编辑的异常项卡片引用
+        let currentEditingExcCard = null;
+
+        // 打开修改弹窗
+        function openEditModal(card) {
+            const name = card.querySelector('.exc-card-name').textContent;
+            const reasonEl = card.querySelector('.exc-card-reason');
+            // 去掉"原因："前缀
+            const currentContent = reasonEl ? reasonEl.textContent.replace(/^原因：/, '').trim() : '';
+            
+            currentEditingExcCard = card;
+            document.getElementById('modalReqId').textContent = name;
+            document.getElementById('modalReqContent').value = currentContent;
+            document.getElementById('editModal').classList.add('show');
+        }
+
+        // 关闭修改弹窗
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('show');
+            currentEditingExcCard = null;
+        }
+
+        // 保存修改
+        function saveEdit() {
+            const content = document.getElementById('modalReqContent').value.trim();
+            if (!content) {
+                document.getElementById('modalReqContent').style.borderColor = '#ef4444';
+                return;
+            }
+            
+            // 更新异常项卡片中的需求内容（不带"原因："前缀）
+            if (currentEditingExcCard) {
+                const reasonEl = currentEditingExcCard.querySelector('.exc-card-reason');
+                if (reasonEl) {
+                    reasonEl.textContent = content;
+                }
+            }
+            
+            closeEditModal();
+        }
+
+        // 确认输入（可撤销，联动统计）
+        function handleExcConfirm(btn) {
+            const card = btn.closest('.exc-card');
+            const input = card.querySelector('.exc-input-field');
+            
+            // 已确认状态，点击撤销
+            if (card.classList.contains('confirmed-input')) {
+                card.classList.remove('confirmed-input');
+                btn.textContent = '确认';
+                input.disabled = false;
+                input.focus();
+                // 撤销确认：待处理+1，总数+1
+                updateExcStats(0, 1, 1);
+                return;
+            }
+            
+            if (!input.value.trim()) {
+                input.style.borderColor = '#ef4444';
+                input.focus();
+                return;
+            }
+            card.classList.add('confirmed-input');
+            btn.textContent = '\u2713 已确认';
+            input.disabled = true;
+            // 确认：待处理-1，总数-1
+            updateExcStats(0, -1, -1);
+        }
+
+        // 需求明确度筛选
+        function filterConfidence(btn, range) {
+            document.querySelectorAll('.filter-bar-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // 编辑需求
+        function editReq(id) {
+            const items = document.querySelectorAll('#confirmedList .req-item');
+            let item = null;
+            for (const el of items) {
+                if (el.querySelector('.req-id')?.textContent === id) { item = el; break; }
+            }
+            if (!item) return;
+            
+            const desc = item.querySelector('.req-desc').textContent;
+            const metaText = item.querySelector('.req-meta').textContent || '';
+            const sourceMatch = metaText.match(/来源：(.+?)(?=需求明确度|$)/);
+            const source = sourceMatch ? sourceMatch[1].trim() : '';
+            
+            // 获取需求明确度
+            const confidenceEl = item.querySelector('.meta .confidence');
+            const confidenceText = confidenceEl ? confidenceEl.textContent.replace('需求明确度：', '') : '100%';
+            
+            document.getElementById('editReqId').textContent = id;
+            document.getElementById('editReqContent').value = desc;
+            document.getElementById('editReqSource').value = source;
+            document.getElementById('editReqConfidence').textContent = confidenceText;
+            
+            document.getElementById('editReqModal').classList.add('show');
+        }
+
+        function closeEditReqModal() {
+            document.getElementById('editReqModal').classList.remove('show');
+        }
+
+        function saveEditReq() {
+            const id = document.getElementById('editReqId').textContent;
+            const content = document.getElementById('editReqContent').value.trim();
+            const source = document.getElementById('editReqSource').value.trim();
+            
+            if (!content) {
+                document.getElementById('editReqContent').style.borderColor = '#ef4444';
+                return;
+            }
+            
+            // 找到对应的需求项并更新
+            const items = document.querySelectorAll('#confirmedList .req-item');
+            for (const item of items) {
+                const reqIdEl = item.querySelector('.req-id');
+                if (reqIdEl && reqIdEl.textContent === id) {
+                    item.querySelector('.req-desc').textContent = content;
+                    
+                    // 更新来源（保留需求明确度）
+                    const metaEl = item.querySelector('.req-meta');
+                    const confidenceEl = metaEl.querySelector('.confidence');
+                    const confidenceText = confidenceEl ? confidenceEl.textContent : '需求明确度：100%';
+                    const colorClass = confidenceEl ? Array.from(confidenceEl.classList).filter(c => c !== 'confidence').join(' ') : 'confidence-high';
+                    metaEl.innerHTML = `<span> 来源：${source || '手动添加'}</span><span class="confidence ${colorClass}">${confidenceText}</span>`;
+                }
+            }
+            
+            closeEditReqModal();
+        }
+
+        function toggleCustomTag() {
+            const isCustom = document.querySelector('input[name="editTag"][value="tag-custom"]')?.checked;
+            const input = document.getElementById('customTagInput');
+            if (isCustom) {
+                input.style.display = 'block';
+                document.getElementById('customTagName').focus();
+            } else {
+                input.style.display = 'none';
+            }
+        }
+
+        // 需求删除
+        function deleteReq(id) {
+            document.getElementById('deleteReqId').textContent = id;
+            document.getElementById('deleteModal').classList.add('show');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('show');
+        }
+
+        function confirmDeleteReq() {
+            const id = document.getElementById('deleteReqId').textContent;
+            const items = document.querySelectorAll('#confirmedList .req-item');
+            for (const item of items) {
+                const reqIdEl = item.querySelector('.req-id');
+                if (reqIdEl && reqIdEl.textContent === id) {
+                    item.remove();
+                    break;
+                }
+            }
+            
+            // 更新数量
+            const countBadge = document.querySelector('.count-badge');
+            const currentCount = parseInt(countBadge.textContent);
+            if (currentCount > 1) {
+                countBadge.textContent = (currentCount - 1) + '项';
+            }
+            
+            // 更新统计卡片
+            const statValues = document.querySelectorAll('.stat-value');
+            const confirmedCount = parseInt(statValues[0].textContent);
+            const totalCount = parseInt(statValues[2].textContent);
+            if (confirmedCount > 1) statValues[0].textContent = confirmedCount - 1;
+            if (totalCount > 1) statValues[2].textContent = totalCount - 1;
+            
+            closeDeleteModal();
+        }
+
+        // 手动添加需求
+        function openAddModal() {
+            document.getElementById('addModal').classList.add('show');
+            document.getElementById('addReqContent').value = '';
+            document.getElementById('addReqSource').value = '';
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('show');
+        }
+
+        function saveAddReq() {
+            const content = document.getElementById('addReqContent').value.trim();
+            const source = document.getElementById('addReqSource').value.trim();
+            
+            if (!content) {
+                document.getElementById('addReqContent').style.borderColor = '#ef4444';
+                return;
+            }
+            
+            // 生成新需求编号
+            const reqId = 'REQ-' + String(Math.floor(Math.random() * 900) + 100);
+            
+            // 创建新需求项
+            const reqItem = document.createElement('div');
+            reqItem.className = 'req-item';
+            reqItem.innerHTML = `
+                <div class="req-item-left">
+                    <div class="req-tags">
+                        <span class="req-id">${reqId}</span>
+                        <span class="req-tag tag-feature">手动添加</span>
+                    </div>
+                    <div class="req-desc">${content}</div>
+                    <div class="req-meta">
+                        <span>📄 来源：${source || '手动添加'}</span>
+                        <span class="confidence confidence-high">需求明确度：100%</span>
+                    </div>
+                </div>
+                <div class="req-actions">
+                    <button class="btn-req" onclick="editReq('${reqId}')">
+                        <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                        编辑
+                    </button>
+                    <button class="btn-req btn-req-delete" onclick="deleteReq('${reqId}')">
+                        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                        删除
+                    </button>
+                </div>
+            `;
+            
+            // 添加到已确认需求列表
+            const confirmedList = document.getElementById('confirmedList');
+            confirmedList.appendChild(reqItem);
+            
+            // 如果列表是折叠的，自动展开
+            if (confirmedList.style.display === 'none') {
+                confirmedList.style.display = 'block';
+                const arrow = document.querySelector('.toggle-arrow');
+                arrow.classList.add('expanded');
+            }
+            
+            // 更新数量
+            const countBadge = document.querySelector('.count-badge');
+            const currentCount = parseInt(countBadge.textContent);
+            countBadge.textContent = (currentCount + 1) + '项';
+            
+            // 更新统计卡片
+            const statValues = document.querySelectorAll('.stat-value');
+            // 已确认需求 +1
+            statValues[0].textContent = parseInt(statValues[0].textContent) + 1;
+            // 总需求数 +1
+            statValues[2].textContent = parseInt(statValues[2].textContent) + 1;
+            
+            closeAddModal();
+        }
+
+        // 点击弹窗外部关闭
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+        document.getElementById('addModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAddModal();
+        });
+        document.getElementById('editReqModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditReqModal();
+        });
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) closeDeleteModal();
+        });
+        document.getElementById('warningModal').addEventListener('click', function(e) {
+            if (e.target === this) closeWarningModal();
+        });
+    </script>
+
+</body>
+</html>

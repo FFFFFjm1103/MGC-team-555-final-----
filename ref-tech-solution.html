@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBridge - 技术方案</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: false, theme: 'default' });
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f8f9fb;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        /* ===== 顶部导航栏 ===== */
+        .navbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; height: 56px; background: #fff;
+            border-bottom: 1px solid #e8ecf1; position: sticky; top: 0; z-index: 100;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 8px; }
+        .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .logo-text { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .logo-text .brand { color: #0052cc; }
+
+        .nav-links { display: flex; align-items: center; gap: 24px; }
+        .nav-links a {
+            text-decoration: none; color: #6b7280; font-size: 14px;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; }
+
+        .navbar-right { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: #2563eb; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 500;
+        }
+
+        /* ===== 主内容区 ===== */
+        .main-content { max-width: 1400px; margin: 0 auto; padding: 24px 40px 48px; }
+
+        .back-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            color: #6b7280; font-size: 14px; text-decoration: none;
+            margin-bottom: 20px; transition: color 0.2s;
+        }
+        .back-link:hover { color: #2563eb; }
+        .back-link svg { width: 16px; height: 16px; fill: #6b7280; }
+        .back-link:hover svg { fill: #2563eb; }
+
+        .page-title { font-size: 24px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+        .page-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 28px; }
+
+        /* ===== 三栏布局 ===== */
+        .three-column-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr 320px;
+            gap: 24px;
+            align-items: start;
+        }
+
+        /* ===== 左侧大纲导航 ===== */
+        .outline-nav {
+            background: #fff; border: 1px solid #e8ecf1; border-radius: 12px;
+            padding: 16px; position: sticky; top: 80px;
+            max-height: calc(100vh - 100px); overflow-y: auto;
+        }
+        .outline-nav-title {
+            font-size: 14px; font-weight: 600; color: #1a1a2e;
+            margin-bottom: 12px; padding-bottom: 10px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        .outline-list { list-style: none; }
+        .outline-list li { margin-bottom: 2px; }
+
+        /* 一级目录 */
+        .outline-list > li > a {
+            display: flex; align-items: center; gap: 8px;
+            padding: 10px 12px; border-radius: 8px;
+            font-size: 14px; font-weight: 500; color: #374151;
+            text-decoration: none; transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .outline-list > li > a:hover {
+            background: #f0f4ff; color: #2563eb;
+        }
+        .outline-list > li > a.active {
+            background: #eff6ff; color: #2563eb;
+            border-left-color: #2563eb;
+        }
+
+        /* 展开/折叠箭头 */
+        .outline-toggle {
+            width: 18px; height: 18px; display: flex;
+            align-items: center; justify-content: center;
+            transition: transform 0.2s; flex-shrink: 0;
+        }
+        .outline-toggle svg { width: 12px; height: 12px; fill: #9ca3af; }
+        .outline-list > li > a.active .outline-toggle svg { fill: #2563eb; }
+        .outline-list > li.expanded > a .outline-toggle { transform: rotate(90deg); }
+
+        /* 二级子目录 */
+        .outline-sub-list {
+            list-style: none;
+            max-height: 0; overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .outline-list > li.expanded .outline-sub-list {
+            max-height: 300px;
+        }
+        .outline-sub-list li a {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 12px 8px 36px; border-radius: 6px;
+            font-size: 13px; color: #6b7280; text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .outline-sub-list li a:hover {
+            color: #2563eb; background: #f8faff;
+        }
+        .outline-sub-list li a.active {
+            color: #2563eb; font-weight: 500;
+            background: #eff6ff;
+            border-left-color: #93c5fd;
+        }
+
+        /* 子目录圆点指示器 */
+        .sub-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: #d1d5db; flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .outline-sub-list li a:hover .sub-dot { background: #93c5fd; }
+        .outline-sub-list li a.active .sub-dot { background: #2563eb; }
+
+        /* 进度指示 */
+        .outline-progress {
+            margin-top: 16px; padding-top: 12px;
+            border-top: 1px solid #f0f2f5;
+        }
+        .progress-text { font-size: 12px; color: #9ca3af; margin-bottom: 8px; }
+        .progress-bar {
+            width: 100%; height: 4px; background: #e5e7eb;
+            border-radius: 2px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: #2563eb; border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* ===== 中间文档内容 ===== */
+        .doc-content {
+            background: #fff; border: 1px solid #e8ecf1; border-radius: 12px;
+            padding: 28px;
+        }
+
+        /* 章节通用样式 */
+        .doc-section { margin-bottom: 40px; scroll-margin-top: 80px; }
+        .doc-section:last-child { margin-bottom: 0; }
+        .doc-section-title {
+            font-size: 20px; font-weight: 700; color: #1a1a2e;
+            margin-bottom: 24px; padding-bottom: 12px;
+            border-bottom: 2px solid #e8ecf1;
+        }
+        .doc-subsection { margin-bottom: 28px; scroll-margin-top: 80px; }
+        .doc-subsection:last-child { margin-bottom: 0; }
+        .doc-subsection-title {
+            font-size: 16px; font-weight: 600; color: #1a1a2e;
+            margin-bottom: 16px;
+        }
+
+        /* 纯文本样式 */
+        .text-block {
+            font-size: 14px; color: #374151; line-height: 1.7;
+            margin-bottom: 16px;
+        }
+        .text-block:last-child { margin-bottom: 0; }
+        .text-list {
+            list-style: none; padding: 0; margin: 0;
+        }
+        .text-list li {
+            font-size: 14px; color: #374151; line-height: 1.7;
+            padding: 8px 0; border-bottom: 1px solid #f0f2f5;
+        }
+        .text-list li:last-child { border-bottom: none; }
+        .text-list li strong { color: #1a1a2e; }
+        .text-sublist {
+            margin-top: 8px; padding-left: 16px;
+        }
+        .text-sublist li {
+            font-size: 13px; color: #6b7280; padding: 4px 0;
+            border-bottom: none;
+        }
+
+        /* ===== 右侧聊天框 ===== */
+        .chat-panel {
+            background: #fff; border: 1px solid #e8ecf1; border-radius: 12px;
+            position: sticky; top: 80px;
+            width: 100%; height: calc(100vh - 100px);
+            display: flex; flex-direction: column;
+            overflow: visible;
+            z-index: 50;
+        }
+        .chat-top-bar {
+            display: flex; align-items: center; justify-content: center;
+            gap: 24px; padding: 12px 16px;
+            border-bottom: 1px solid #f0f2f5; flex-shrink: 0;
+            position: relative;
+            z-index: 60;
+            overflow: visible;
+        }
+        .chat-top-bar a {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 14px; color: #374151; text-decoration: none;
+            cursor: pointer; transition: color 0.2s;
+        }
+        .chat-top-bar a:hover { color: #2563eb; }
+        .chat-top-bar a svg { width: 16px; height: 16px; fill: #6b7280; }
+        .chat-top-bar a:hover svg { fill: #2563eb; }
+
+        /* 历史会话列表 */
+        .chat-history-dropdown {
+            display: none; position: absolute; top: 100%; left: 0; right: 0;
+            background: #fff; border: 1px solid #e8ecf1; border-top: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-height: 400px; overflow-y: auto; z-index: 1000;
+            border-radius: 0 0 12px 12px;
+        }
+        .chat-history-dropdown.show { display: block; }
+        .chat-top-bar-wrapper {
+            position: relative;
+            z-index: 60;
+            flex-shrink: 0;
+        }
+        .chat-history-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; border-bottom: 1px solid #f0f2f5;
+            position: sticky; top: 0; background: #fff;
+        }
+        .chat-history-header h4 { font-size: 14px; font-weight: 600; color: #1a1a2e; margin: 0; }
+        .chat-history-new {
+            padding: 6px 12px; background: #2563eb; color: #fff;
+            border: none; border-radius: 6px; font-size: 12px;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .chat-history-new:hover { background: #1d4ed8; }
+        .chat-history-list { list-style: none; padding: 0; margin: 0; }
+        .chat-history-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; border-bottom: 1px solid #f0f2f5;
+            cursor: pointer; transition: background 0.2s;
+        }
+        .chat-history-item:hover { background: #f8f9fb; }
+        .chat-history-item.active { background: #eff6ff; }
+        .chat-history-item-content { flex: 1; min-width: 0; }
+        .chat-history-item-title {
+            font-size: 13px; font-weight: 500; color: #1a1a2e;
+            margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .chat-history-item-preview {
+            font-size: 12px; color: #6b7280;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .chat-history-item-time {
+            font-size: 11px; color: #9ca3af; flex-shrink: 0; margin-left: 12px;
+        }
+        .chat-history-item-delete {
+            background: none; border: none; cursor: pointer;
+            color: #9ca3af; font-size: 16px; padding: 0 4px;
+            opacity: 0; transition: opacity 0.2s;
+        }
+        .chat-history-item:hover .chat-history-item-delete { opacity: 1; }
+        .chat-history-item-delete:hover { color: #ef4444; }
+
+        .chat-messages {
+            flex: 1; overflow-y: auto; padding: 16px;
+            min-height: 0;
+        }
+
+        .chat-welcome {
+            font-size: 14px; color: #374151; margin-bottom: 12px;
+        }
+        .chat-tips-title {
+            font-size: 14px; font-weight: 600; color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+        .chat-tips-title::before { content: '💡 '; }
+        .chat-tips-list {
+            list-style: none; padding: 0; margin: 0 0 20px 0;
+        }
+        .chat-tips-list li {
+            font-size: 13px; color: #6b7280; line-height: 1.6;
+            padding: 4px 0;
+        }
+        .chat-tips-list li::before { content: '· '; color: #9ca3af; }
+
+        /* 用户消息 */
+        .chat-msg-user {
+            display: flex; flex-direction: column; align-items: flex-end;
+            margin-bottom: 20px;
+        }
+        .chat-msg-user-header {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 6px;
+        }
+        .chat-avatar-user {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: #2563eb; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 500;
+        }
+        .chat-msg-user-name { font-size: 13px; color: #374151; font-weight: 500; }
+        .chat-msg-user-time { font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
+        .chat-msg-user-bubble {
+            background: #f3f4f6; border-radius: 12px;
+            padding: 12px 16px; max-width: 85%;
+            font-size: 14px; color: #1a1a2e; line-height: 1.6;
+        }
+
+        /* AI消息 */
+        .chat-msg-ai {
+            display: flex; flex-direction: column; align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        .chat-msg-ai-header {
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 6px;
+        }
+        .chat-avatar-ai {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px;
+        }
+        .chat-msg-ai-name { font-size: 13px; color: #374151; font-weight: 500; }
+        .chat-msg-ai-time { font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
+        .chat-msg-ai-bubble {
+            background: #fff; border: 1px solid #f0f2f5; border-radius: 12px;
+            padding: 12px 16px; max-width: 85%;
+            font-size: 14px; color: #1a1a2e; line-height: 1.6;
+        }
+
+        /* 输入区 */
+        .chat-input-area {
+            border-top: 1px solid #f0f2f5; padding: 12px 16px; flex-shrink: 0;
+        }
+        .chat-quote-tag {
+            display: none; align-items: center; gap: 8px;
+            padding: 8px 12px; background: #eff6ff; border: 1px solid #dbeafe;
+            border-radius: 8px; margin-bottom: 10px;
+            font-size: 13px;
+        }
+        .chat-quote-tag.show { display: flex; }
+        .chat-quote-tag-icon {
+            width: 18px; height: 18px; border-radius: 4px;
+            background: #2563eb; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .chat-quote-tag-icon svg { width: 12px; height: 12px; fill: #fff; }
+        .chat-quote-tag-text {
+            color: #1e40af; font-weight: 500; flex: 1;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .chat-quote-tag-source {
+            color: #93c5fd; font-size: 12px; flex-shrink: 0;
+        }
+        .chat-quote-tag-close {
+            background: none; border: none; cursor: pointer;
+            color: #93c5fd; font-size: 16px; padding: 0 4px;
+            line-height: 1; flex-shrink: 0;
+        }
+        .chat-quote-tag-close:hover { color: #2563eb; }
+        .chat-textarea {
+            width: 100%; min-height: 80px; border: 1px solid #e8ecf1;
+            border-radius: 12px; padding: 12px;
+            font-size: 14px; color: #374151; resize: none;
+            font-family: inherit; outline: none;
+            transition: border-color 0.2s;
+        }
+        .chat-textarea:focus { border-color: #2563eb; }
+        .chat-textarea::placeholder { color: #9ca3af; }
+        .chat-toolbar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-top: 10px;
+        }
+        .chat-tools { display: flex; align-items: center; gap: 4px; }
+        .chat-tool-btn {
+            background: none; border: none; cursor: pointer;
+            color: #6b7280; font-size: 18px; padding: 6px 8px;
+            border-radius: 6px; transition: all 0.2s;
+        }
+        .chat-tool-btn:hover { color: #2563eb; background: #f0f4ff; }
+        .chat-model-select {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 13px; color: #6b7280; cursor: pointer;
+            padding: 4px 8px; border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .chat-model-select:hover { background: #f0f4ff; color: #2563eb; }
+        .chat-send-btn {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: #2563eb; border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 16px; transition: background 0.2s;
+        }
+        .chat-send-btn:hover { background: #1d4ed8; }
+
+        /* ===== 底部操作栏 ===== */
+        .bottom-bar {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: #fff; border-top: 1px solid #e8ecf1;
+            padding: 16px 40px; display: flex; align-items: center; justify-content: space-between;
+            z-index: 100;
+        }
+        .btn-back {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 20px; background: #fff; color: #374151;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-back:hover { border-color: #2563eb; color: #2563eb; }
+        .btn-back svg { width: 16px; height: 16px; fill: #374151; }
+        .btn-back:hover svg { fill: #2563eb; }
+        .bottom-bar-right { display: flex; align-items: center; gap: 16px; }
+        .btn-next {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 10px 24px; background: #2563eb; color: #fff;
+            border: none; border-radius: 8px; font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-next:hover { background: #1d4ed8; }
+        .btn-next svg { width: 16px; height: 16px; fill: #fff; }
+
+        /* ===== 批注输入弹窗 ===== */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4); z-index: 200;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal { background: #fff; border-radius: 12px; padding: 24px; width: 480px; max-width: 90vw; }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+        .modal-header h3 { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .modal-close { background: none; border: none; font-size: 20px; color: #9ca3af; cursor: pointer; }
+        .modal-body label { display: block; font-size: 14px; color: #6b7280; margin-bottom: 6px; }
+        .modal-body .selected-text {
+            background: #f0f4ff; border: 1px solid #c7d2fe; border-radius: 6px;
+            padding: 10px 12px; font-size: 14px; color: #374151; margin-bottom: 16px;
+        }
+        .modal-body textarea {
+            width: 100%; min-height: 80px; padding: 12px;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; font-family: inherit; resize: vertical;
+            outline: none; transition: border-color 0.2s;
+        }
+        .modal-body textarea:focus { border-color: #2563eb; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+        .modal-footer button { padding: 8px 20px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; }
+        .btn-cancel { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+        .btn-confirm { background: #2563eb; color: #fff; border: none; }
+        .btn-confirm:hover { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="index.html" class="logo">
+                <img src="data:image/webp;base64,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AABYTVAACwMAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQyIDc5LjE2MDkyNCwgMjAxNy8wNy8xMy0wMTowNjozOSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpGM0Q0MEZGNUFCODgxMUVBQTkxMEE3NjY5ODVFOUI2MiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpGM0Q0MEZGNkFCODgxMUVBQTkxMEE3NjY5ODVFOUI2MiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOkYzRDQwRkYzQUI4ODExRUFBOTEwQTc2Njk4NUU5QjYyIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOkYzRDQwRkY0QUI4ODExRUFBOTEwQTc2Njk4NUU5QjYyIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+AA==" alt="Midea" style="height:24px;">
+                <span class="logo-text">TechBridge</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" onclick="window.location.href='index.html'; return false;">首页</a>
+                <a href="my-projects.html" onclick="window.location.href='my-projects.html'; return false;">我的方案</a>
+                <a href="记忆空间 - 知识库管理 - Midea TechBridge (1).html" onclick="window.location.href=encodeURI('记忆空间 - 知识库管理 - Midea TechBridge (1).html'); return false;">记忆空间</a>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <div class="avatar">J</div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+
+        <h1 class="page-title">技术方案</h1>
+        <p class="page-subtitle">AI生成的技术方案，请审查并批注修改意见</p>
+
+        <!-- 三栏布局 -->
+        <div class="three-column-layout">
+
+            <!-- 左侧：大纲导航 -->
+            <div class="outline-nav">
+                <div class="outline-nav-title">大纲导航</div>
+                <ul class="outline-list" id="outlineList">
+                    <li>
+                        <a href="#section1" data-section="section1">
+                            <span class="outline-toggle" style="visibility: hidden;"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span>
+                            1. 需求背景
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#section2" data-section="section2">
+                            <span class="outline-toggle"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span>
+                            2. 概要设计
+                        </a>
+                        <ul class="outline-sub-list">
+                            <li><a href="#subsection2-1" data-section="subsection2-1"><span class="sub-dot"></span>2.1 架构图</a></li>
+                            <li><a href="#subsection2-2" data-section="subsection2-2"><span class="sub-dot"></span>2.2 时序图</a></li>
+                            <li><a href="#subsection2-3" data-section="subsection2-3"><span class="sub-dot"></span>2.3 DB设计</a></li>
+                            <li><a href="#subsection2-4" data-section="subsection2-4"><span class="sub-dot"></span>2.4 API</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="#section3" data-section="section3">
+                            <span class="outline-toggle"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span>
+                            3. 性能评估
+                        </a>
+                        <ul class="outline-sub-list">
+                            <li><a href="#subsection3-1" data-section="subsection3-1"><span class="sub-dot"></span>3.1 性能风险</a></li>
+                            <li><a href="#subsection3-2" data-section="subsection3-2"><span class="sub-dot"></span>3.2 一致性风险</a></li>
+                            <li><a href="#subsection3-3" data-section="subsection3-3"><span class="sub-dot"></span>3.3 高可用风险</a></li>
+                            <li><a href="#subsection3-4" data-section="subsection3-4"><span class="sub-dot"></span>3.4 安全风险</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="#section4" data-section="section4">
+                            <span class="outline-toggle"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span>
+                            4. 规范约束
+                        </a>
+                        <ul class="outline-sub-list">
+                            <li><a href="#subsection4-1" data-section="subsection4-1"><span class="sub-dot"></span>4.1 规范自查</a></li>
+                            <li><a href="#subsection4-2" data-section="subsection4-2"><span class="sub-dot"></span>4.2 待确认与风险点</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="#section5" data-section="section5">
+                            <span class="outline-toggle"><svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></span>
+                            5. 影响分析
+                        </a>
+                        <ul class="outline-sub-list">
+                            <li><a href="#subsection5-1" data-section="subsection5-1"><span class="sub-dot"></span>5.1 影响范围</a></li>
+                            <li><a href="#subsection5-2" data-section="subsection5-2"><span class="sub-dot"></span>5.2 风险等级</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <!-- 阅读进度 -->
+                <div class="outline-progress">
+                    <div class="progress-text">阅读进度：<span id="progressPercent">0%</span></div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中间：文档内容 -->
+            <div class="doc-content" id="docContent" style="outline: none;">
+
+                <!-- ===== 1. 需求背景 ===== -->
+                <div class="doc-section" id="section1">
+                    <h2 class="doc-section-title">1. 需求背景</h2>
+                    <p class="text-block">美云销是美的集团面向内销市场的渠道管理平台，现有客户管理、门店管理、任务管理三个独立模块，分别由内部运营人员和渠道客户使用。当前系统面临审批流程割裂、数据孤岛严重、消息通知缺失、业务数据不一致四大痛点，导致人工操作繁琐、决策缺乏支撑、异常无法及时响应。v2.0版本通过新增审批流程引擎、业务集成服务、消息通知中心、数据统计分析等六大模块，目标将业务流程自动化率提升至80%，客户开通效率提升67%。</p>
+                </div>
+
+                <!-- ===== 2. 概要设计 ===== -->
+                <div class="doc-section" id="section2">
+                    <h2 class="doc-section-title">2. 概要设计</h2>
+
+                    <div class="doc-subsection" id="subsection2-1">
+                        <h3 class="doc-subsection-title">2.1 系统架构图</h3>
+                        <p class="text-block">整体系统架构包含以下核心组件及其职责：</p>
+                        <ul class="text-list">
+                            <li><strong>前端门户</strong>：展示审批流程界面，接收用户操作。</li>
+                            <li><strong>API网关</strong>：统一API网关，路由转发、负载均衡、接口聚合。</li>
+                            <li><strong>审批流程引擎</strong>：处理业务流程的审批逻辑，包括配置、实例管理和操作。</li>
+                            <li><strong>数据库</strong>：存储审批流程数据。</li>
+                            <li><strong>消息通知系统</strong>：发送审批通知。</li>
+                            <li><strong>权限认证系统</strong>：进行用户认证和权限控制。</li>
+                        </ul>
+                        <p class="text-block" style="margin-top:12px;"><strong>主要数据流：</strong></p>
+                        <ul class="text-list">
+                            <li>用户通过前端门户发起审批流程，API网关接收请求，审批流程引擎处理并存储数据。</li>
+                            <li>审批流程引擎根据业务逻辑向消息通知系统发送通知。</li>
+                        </ul>
+                        <p class="text-block" style="margin-top:12px;"><strong>关键设计点：</strong>鉴权（通过权限认证系统确保用户有权限进行操作）；事务一致性（使用数据库事务保证数据的一致性）。复用现有数据库存储审批流程数据。</p>
+                        <div style="padding: 20px; background: #f8f9fb; border-radius: 8px; margin: 16px 0; overflow-x: auto;">
+                            <pre class="mermaid">flowchart TD
+ subgraph 前端门户
+  F1[前端门户] --> F2[用户操作]
+ end
+ subgraph API_Gateway[API Gateway]
+  F2 --> G1[API网关]
+ end
+ subgraph 审批流程引擎
+  G1 --> A1[审批流程配置]
+  G1 --> A2[审批实例管理]
+  G1 --> A3[审批操作]
+ end
+ subgraph 数据库
+  A1 & A2 & A3 --> D1[数据库]
+ end
+ subgraph 消息通知系统
+  G1 --> M1[消息通知系统]
+ end
+ subgraph 权限认证系统
+  F1 & G1 --> C1[权限认证系统]
+ end</pre>
+                        </div>
+                    </div>
+
+                    <div class="doc-subsection" id="subsection2-2">
+                        <h3 class="doc-subsection-title">2.2 业务流程时序图</h3>
+                        <p class="text-block">审批流程核心时序如下：</p>
+                        <div style="padding: 20px; background: #f8f9fb; border-radius: 8px; margin: 16px 0; overflow-x: auto;">
+                            <pre class="mermaid">sequenceDiagram
+ participant 用户 as 业务人员
+ participant 系统 as 审批流程引擎
+ participant 权限系统 as 权限认证系统
+ participant 消息系统 as 消息通知系统
+ participant 数据库 as 数据库
+ 用户->>权限系统: 登录
+ 权限系统-->>权限系统: 鉴权
+ 权限系统-->>用户: 认证成功
+ 用户->>系统: 发起审批流程
+ 系统->>数据库: 创建审批实例
+ 系统->>消息系统: 发送通知(审批流程启动)
+ 系统->>系统: 执行审批流程
+ loop 审批流程未完成
+  系统-->>系统: 检查审批状态
+ end
+ 系统-->>数据库: 更新审批实例状态
+ 系统-->>消息系统: 发送通知(审批流程结束)
+ 用户->>系统: 查询审批结果
+ 系统-->>用户: 返回审批结果</pre>
+                        </div>
+                    </div>
+
+                    <div class="doc-subsection" id="subsection2-3">
+                        <h3 class="doc-subsection-title">2.3 数据库表结构</h3>
+                        <p class="text-block" style="margin-top:12px;"><strong>表关联关系：</strong>
+                            approval_instances → customers（applicant_id）；
+                            approval_steps → approval_instances（approval_instance_id）；
+                            approval_steps → customers（approver_id）；
+                            approval_records → approval_steps（approval_step_id）；
+                            approval_records → customers（approver_id）。
+                        </p>
+                        <p class="text-block"><strong>设计考虑：</strong>外键约束保证数据一致性；常用查询字段建立索引；status 字段实现状态流转；created_at / updated_at 记录审计时间。</p>
+                        <div style="background: #1e1e2e; border-radius: 8px; padding: 16px; margin: 16px 0; overflow-x: auto;">
+                            <pre style="margin:0; color:#cdd6f4; font-size:13px; line-height:1.7; font-family:'Courier New',monospace; white-space:pre;">-- 复用现有表
+-- 表名: customers
+-- 字段: id, name, type, credit_limit, status, created_at, updated_at
+
+-- 新增表: approval_instances
+CREATE TABLE approval_instances (
+  id             INT AUTO_INCREMENT PRIMARY KEY,
+  business_type  VARCHAR(255) NOT NULL,
+  business_id    INT          NOT NULL,
+  applicant_id   INT          NOT NULL,
+  applicant_name VARCHAR(255) NOT NULL,
+  status         VARCHAR(50)  NOT NULL,
+  created_at     DATETIME     NOT NULL,
+  updated_at     DATETIME     NOT NULL,
+  FOREIGN KEY (applicant_id) REFERENCES customers(id)
+);
+
+-- 新增表: approval_steps
+CREATE TABLE approval_steps (
+  id                   INT AUTO_INCREMENT PRIMARY KEY,
+  approval_instance_id INT          NOT NULL,
+  step_id              INT          NOT NULL,
+  step_name            VARCHAR(255) NOT NULL,
+  approver_id          INT          NOT NULL,
+  approver_name        VARCHAR(255) NOT NULL,
+  status               VARCHAR(50)  NOT NULL,
+  created_at           DATETIME     NOT NULL,
+  updated_at           DATETIME     NOT NULL,
+  FOREIGN KEY (approval_instance_id) REFERENCES approval_instances(id),
+  FOREIGN KEY (approver_id)          REFERENCES customers(id)
+);
+
+-- 新增表: approval_records
+CREATE TABLE approval_records (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  approval_step_id INT         NOT NULL,
+  approver_id      INT         NOT NULL,
+  approver_name    VARCHAR(255) NOT NULL,
+  action           VARCHAR(50) NOT NULL,
+  comment          TEXT,
+  attachment       TEXT,
+  created_at       DATETIME    NOT NULL,
+  updated_at       DATETIME    NOT NULL,
+  FOREIGN KEY (approval_step_id) REFERENCES approval_steps(id),
+  FOREIGN KEY (approver_id)      REFERENCES customers(id)
+);</pre>
+                        </div>
+                    </div>
+
+                    <div class="doc-subsection" id="subsection2-4">
+                        <h3 class="doc-subsection-title">2.4 RESTful API接口定义</h3>
+                        <p class="text-block">接口设计遵循 RESTful 规范，HTTP method、状态码、请求/响应结构均符合标准。审批流程引擎接口调用数据库存储数据，并通知消息系统发送通知。</p>
+                        <ul class="text-list">
+                            <li><strong>POST /api/customers</strong> — 创建客户（复用现有接口，扩展字段）
+                                <ul class="text-sublist">
+                                    <li>Body: name, type, credit_limit, status</li>
+                                </ul>
+                            </li>
+                            <li><strong>POST /api/approval/config</strong> — 新增审批流程配置
+                                <ul class="text-sublist">
+                                    <li>Body: flow_name, steps[ { step_id, step_name, approver_role, timeout_hours, reject_action } ]</li>
+                                </ul>
+                            </li>
+                            <li><strong>GET /api/approval/instance/{id}</strong> — 查询审批实例详情</li>
+                            <li><strong>POST /api/approval/instance</strong> — 创建审批实例</li>
+                            <li><strong>PUT /api/approval/instance/{id}</strong> — 更新审批实例</li>
+                            <li><strong>DELETE /api/approval/instance/{id}</strong> — 删除审批实例</li>
+                            <li><strong>POST /api/approval/operation</strong> — 提交审批操作
+                                <ul class="text-sublist">
+                                    <li>Body: instance_id, action, comment, attachment</li>
+                                </ul>
+                            </li>
+                            <li><strong>GET /api/approval/step/{id}</strong> — 查询审批步骤</li>
+                            <li><strong>POST /api/approval/step</strong> — 创建审批步骤</li>
+                            <li><strong>PUT /api/approval/step/{id}</strong> — 更新审批步骤</li>
+                            <li><strong>DELETE /api/approval/step/{id}</strong> — 删除审批步骤</li>
+                            <li><strong>GET /api/approval/record/{id}</strong> — 查询审批记录</li>
+                            <li><strong>POST /api/approval/record</strong> — 创建审批记录</li>
+                            <li><strong>PUT /api/approval/record/{id}</strong> — 更新审批记录</li>
+                            <li><strong>DELETE /api/approval/record/{id}</strong> — 删除审批记录</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- ===== 3. 性能评估 ===== -->
+                <div class="doc-section" id="section3">
+                    <h2 class="doc-section-title">3. 性能评估</h2>
+                    <p class="text-block"><strong>综合风险等级：高</strong></p>
+
+                    <div class="doc-subsection" id="subsection3-1">
+                        <h3 class="doc-subsection-title">3.1 风险1 — 性能风险（高）</h3>
+                        <ul class="text-list">
+                            <li><strong>风险等级：</strong>高</li>
+                            <li><strong>PRD证据：</strong>系统上线初期的批量数据迁移与集中访问；跨模块业务数据聚合查询；运营人员集中查看数据统计大屏及导出报表。</li>
+                            <li><strong>风险分析：</strong>系统上线初期面临批量数据迁移，若一次性处理数据量过大（batch_size &gt; 100），易引发DB大事务、批量接口超时及连接池耗尽。同时，跨模块聚合查询和报表导出涉及多表关联查询，在数据量增长后极易产生慢SQL、全表扫描和深分页问题，严重拖垮数据库性能，影响核心业务链路响应。</li>
+                            <li><strong>优化建议：</strong>
+                                <ul class="text-sublist">
+                                    <li>批量数据迁移采用分批处理，建议 batch_size 控制在 500-1000，并设置合理的接口超时时间（如 30s）。</li>
+                                    <li>引入 ShardingSphere 进行分库分表，分散单节点查询压力。</li>
+                                    <li>多表聚合查询和报表导出采用读写分离架构，将报表查询路由至只读库；深分页场景改用游标或基于 last_id 查询，避免 OFFSET 过大。</li>
+                                    <li>统计大屏数据引入 Redis 集群进行缓存，设置合理的过期时间并做冷热数据分离。</li>
+                                </ul>
+                            </li>
+                            <li><strong>参考文档：</strong>6.分库分表案例, 9.Redis使用规范</li>
+                        </ul>
+                    </div>
+
+                    <div class="doc-subsection" id="subsection3-2">
+                        <h3 class="doc-subsection-title">3.2 风险2 — 数据一致性风险（高）</h3>
+                        <ul class="text-list">
+                            <li><strong>风险等级：</strong>高</li>
+                            <li><strong>PRD证据：</strong>高并发条件下的多级审批流程流转与状态更新；涉及授信额度、客户余额等敏感数据。</li>
+                            <li><strong>风险分析：</strong>高并发下的多级审批状态更新涉及多次写操作，若将RPC调用或消息通知包裹在数据库事务中，会产生大事务风险，导致事务失效或数据库连接长时间占用。同时，授信额度、客户余额等敏感数据的扣减与更新，若未采用合适的分布式事务方案，极易出现金额计算错误、超额扣减或数据不一致等严重资损问题。</li>
+                            <li><strong>优化建议：</strong>
+                                <ul class="text-sublist">
+                                    <li>严格遵循事务治理规范，数据库事务仅包裹DB操作，审批流转中的消息通知采用 RocketMQ 异步发送，确保不产生大事务。</li>
+                                    <li>针对授信额度和客户余额的扣减，采用最终一致性方案，基于 RocketMQ 事务消息保障分布式事务的完整性，并在消费端做好幂等控制（建议幂等时间窗口至少保持24小时）。</li>
+                                    <li>余额更新使用乐观锁机制（版本号控制）防止并发更新覆盖。</li>
+                                </ul>
+                            </li>
+                            <li><strong>参考文档：</strong>3.事务治理专项, 8.事务与MQ规范</li>
+                        </ul>
+                    </div>
+
+                    <div class="doc-subsection" id="subsection3-3">
+                        <h3 class="doc-subsection-title">3.3 风险3 — 高可用风险（中）</h3>
+                        <ul class="text-list">
+                            <li><strong>风险等级：</strong>中</li>
+                            <li><strong>PRD证据：</strong>大量逾期任务集中触发消息通知预警；任务自动分配与逾期预警。</li>
+                            <li><strong>风险分析：</strong>大量逾期任务在某一时间点集中触发预警，会产生瞬间高并发的消息发送和通知处理，可能压垮消息队列和下游通知服务。若定时任务在批量处理过程中发生异常或超时，缺乏有效的失败续跑机制将导致任务中断，影响业务正常流转和预警的及时性。</li>
+                            <li><strong>优化建议：</strong>
+                                <ul class="text-sublist">
+                                    <li>定时任务采用分布式调度（如XXL-JOB），对逾期任务处理进行分片广播，单次处理 batch_size 控制在200以内，防止单次任务超时。</li>
+                                    <li>引入 Sentinel 对预警通知接口进行限流削峰，配置失败重试与兜底告警策略，下游不可用时自动熔断。</li>
+                                    <li>消息通知发送采用 MDMQ 异步解耦，配置合理的 RocketMQ 消费者线程数（如 consumeThreadMax=64），避免消息堆积。</li>
+                                </ul>
+                            </li>
+                            <li><strong>参考文档：</strong>4.RocketMQ消费者线程配置, 5.Rocketmq发送/消费性能优化指引</li>
+                        </ul>
+                    </div>
+
+                    <div class="doc-subsection" id="subsection3-4">
+                        <h3 class="doc-subsection-title">3.4 风险4 — 安全风险（高）</h3>
+                        <ul class="text-list">
+                            <li><strong>风险等级：</strong>高</li>
+                            <li><strong>PRD证据：</strong>涉及申请人信息、审批人信息、接收人信息等敏感数据；运营人员集中查看数据统计大屏及导出报表。</li>
+                            <li><strong>风险分析：</strong>业务场景中涉及大量个人敏感信息，若在数据聚合查询、大屏展示及报表导出过程中未做脱敏处理，极易导致敏感数据泄露。此外，多角色运营人员查看大屏和报表时，若缺乏严格的数据行/列级权限控制，可能导致越权访问非权限范围内的客户数据或价格信息。</li>
+                            <li><strong>优化建议：</strong>
+                                <ul class="text-sublist">
+                                    <li>对申请人、审批人、接收人等敏感字段在应用层进行动态脱敏（如手机号掩码 138****1234），日志打印时强制开启日志脱敏拦截器。</li>
+                                    <li>统计大屏和报表导出接口增加基于角色的数据权限控制（RBAC），利用 ShardingSphere 的行级权限或业务层拦截器实现多租户/多角色数据隔离。</li>
+                                    <li>报表导出接口接入 Sentinel 设置 QPS 限流，防止恶意频繁导出拉垮系统。</li>
+                                </ul>
+                            </li>
+                            <li><strong>参考文档：</strong>10.数据脱敏与安全加密规范</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- ===== 4. 规范约束 ===== -->
+                <div class="doc-section" id="section4">
+                    <h2 class="doc-section-title">4. 规范约束</h2>
+                    <p class="text-block"><strong>业务背景：</strong>提升业务流程自动化程度，实现数据联动和业务协同</p>
+
+                    <div class="doc-subsection" id="subsection4-1">
+                        <h3 class="doc-subsection-title">4.1 规范自查</h3>
+                        <div style="overflow-x: auto; margin-top: 12px;">
+                            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                                <thead>
+                                    <tr style="background:#f0f4ff;">
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e; white-space:nowrap;">#</th>
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e;">自查项</th>
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e; white-space:nowrap;">涉及模块</th>
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e; white-space:nowrap;">等级</th>
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e; white-space:nowrap;">来源</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">1</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">类名、方法名、变量名是否遵循UpperCamelCase、lowerCamelCase、CONSTANT_CASE等命名规范</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">MUST</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">2</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否使用设计模式，并在命名中体现</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">3</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对接口进行必要的注释，包括方法功能和参数说明</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">4</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否使用try-with-resources进行资源管理</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">5</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对异常进行合理的捕获和处理</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">6</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否使用SLF4J进行日志记录</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">7</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对正则表达式进行预编译</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">8</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对Map的entrySet进行迭代，以获取键值对</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">9</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否使用Collection.isEmpty()检测空集合</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">10</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对数据库连接进行合理的配置和关闭</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">数据库模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">MUST</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">11</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对数据库操作进行异常处理</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">数据库模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">MUST</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">12</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对数据库表进行合理的索引设计</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">数据库模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">MUST</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">13</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对数据库操作进行性能优化</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">数据库模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">14</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对接口进行单元测试</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">Java代码开发规范</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">15</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">是否对代码进行代码审查</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280; white-space:nowrap;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">RECOMMEND</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">项目团队</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="doc-subsection" id="subsection4-2">
+                        <h3 class="doc-subsection-title">4.2 待确认与风险点</h3>
+                        <div style="overflow-x: auto; margin-top: 12px;">
+                            <table style="width:100%; border-collapse:collapse; font-size:13px;">
+                                <thead>
+                                    <tr style="background:#f0f4ff;">
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e; white-space:nowrap;">#</th>
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e; white-space:nowrap;">类型</th>
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e;">描述</th>
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e; white-space:nowrap;">涉及模块</th>
+                                        <th style="border:1px solid #e8ecf1; padding:10px 12px; text-align:left; font-weight:600; color:#1a1a2e; white-space:nowrap;">建议确认对象</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">1</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">待确认</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">审批流程引擎的具体实现方式</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">审批流程引擎模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">产品/架构师</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">2</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">待确认</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">数据统计分析的具体指标和维度</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">数据统计分析模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">产品/架构师</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">3</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">待确认</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">消息通知中心的实现方式</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">消息通知中心模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">产品/架构师</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">4</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#dbeafe; color:#1d4ed8; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">待确认</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">业务集成服务的具体实现方式</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">业务集成服务模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">产品/架构师</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">5</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">风险点</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">多模块集成可能出现的性能瓶颈</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">开发负责人</td></tr>
+                                    <tr style="background:#fafafa;"><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">6</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">风险点</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">数据一致性可能出现的风险</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">开发负责人</td></tr>
+                                    <tr><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">7</td><td style="border:1px solid #e8ecf1; padding:9px 12px;"><span style="background:#fee2e2; color:#dc2626; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:500;">风险点</span></td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#374151;">用户接受度可能出现的风险</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">所有模块</td><td style="border:1px solid #e8ecf1; padding:9px 12px; color:#6b7280;">项目经理</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== 5. 影响分析 ===== -->
+                <div class="doc-section" id="section5">
+                    <h2 class="doc-section-title">5. 影响分析</h2>
+
+                    <div class="doc-subsection" id="subsection5-1">
+                        <h3 class="doc-subsection-title">5.1 影响范围</h3>
+                        <p class="text-block">系统对接影响评估：</p>
+                        <ul class="text-list">
+                            <li><strong>ERP系统【中影响】</strong>：合同数据同步接口需新增字段映射，影响现有同步任务。需ERP团队配合修改同步逻辑。</li>
+                            <li><strong>OA系统【低影响】</strong>：审批流程对接，OA侧仅需配置新的审批模板。OA管理员配置即可，无需开发。</li>
+                            <li><strong>财务系统【高影响】</strong>：合同金额变更需实时同步至财务系统，涉及付款计划调整。需财务系统团队评估接口改造工作量。</li>
+                        </ul>
+                    </div>
+
+                    <div class="doc-subsection" id="subsection5-2">
+                        <h3 class="doc-subsection-title">5.2 风险等级</h3>
+                        <p class="text-block">项目风险评估：</p>
+                        <ul class="text-list">
+                            <li><strong>数据迁移风险【高风险】</strong>：历史合同数据迁移至新表结构，需确保数据完整性。建议分批次迁移 + 数据校验脚本。</li>
+                            <li><strong>用户习惯变更【中风险】</strong>：新流程与现有操作差异较大，用户需适应期。建议安排培训 + 灰度发布。</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 右侧：聊天框 -->
+            <div class="chat-panel">
+                <!-- 顶部导航 -->
+                <div class="chat-top-bar-wrapper">
+                    <div class="chat-top-bar">
+                        <a href="#" onclick="toggleHistoryDropdown(event)">
+                            <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+                            历史会话
+                        </a>
+                    </div>
+
+                    <!-- 历史会话下拉列表 -->
+                    <div class="chat-history-dropdown" id="chatHistoryDropdown">
+                        <div class="chat-history-header">
+                            <h4>历史会话</h4>
+                            <button class="chat-history-new" onclick="createNewSession()">+ 新建会话</button>
+                        </div>
+                        <ul class="chat-history-list" id="chatHistoryList">
+                            <!-- 历史会话项将通过JavaScript动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 消息区 -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-welcome">输入您需要我协助的事项吧！</div>
+                    <div class="chat-tips-title">小贴士</div>
+                    <ul class="chat-tips-list">
+                        <li>可以通过对话框下方"#"引用知识库获取相关产品知识，可能获取更准确的回答</li>
+                        <li>对话框中支持直接黏贴流程图、产品原型草稿等图片生成原型、PRD</li>
+                    </ul>
+                </div>
+
+                <!-- 输入区 -->
+                <div class="chat-input-area">
+                    <div class="chat-quote-tag" id="chatQuoteTag">
+                        <div class="chat-quote-tag-icon">
+                            <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg>
+                        </div>
+                        <span class="chat-quote-tag-text" id="chatQuoteText">选中文本内容</span>
+                        <span class="chat-quote-tag-source">当前文件</span>
+                        <button class="chat-quote-tag-close" onclick="closeQuoteTag()">×</button>
+                    </div>
+                    <div style="position: relative;">
+                        <textarea class="chat-textarea" id="chatInput" placeholder="请输入，通过#引用相关知识（Shift+Enter换行）" style="padding-right: 48px;"></textarea>
+                        <button class="chat-send-btn" onclick="sendChatMessage()" title="发送" style="position: absolute; right: 12px; bottom: 12px;">↑</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    <!-- 底部操作栏 -->
+    <div class="bottom-bar">
+        <button class="btn-back" onclick="window.location.href='requirement-coverage.html'">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            返回上一步
+        </button>
+        <div class="bottom-bar-right">
+            <button class="btn-next" onclick="saveAndNavigate()">
+                确认方案
+                <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    </div>
+
+    <script>
+        // ===== Dify 工作流并行调用 =====
+
+        const PROXY_BASE_URL = 'http://localhost:3000';
+
+        async function uploadFileToDify(file, user) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('user', user);
+
+            try {
+                const response = await fetch(`${PROXY_BASE_URL}/api/dify/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`文件上传失败: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('[文件上传] 成功, file_id:', data.id);
+                return data.id;
+            } catch (error) {
+                console.error('[文件上传] 失败:', error);
+                throw error;
+            }
+        }
+
+        async function runAllWorkflows(fileId, user) {
+            try {
+                console.log('[并行执行] 开始调用3个工作流...');
+                
+                const response = await fetch(`${PROXY_BASE_URL}/api/dify/run-all-workflows`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ fileId, user })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`工作流执行失败: ${response.status}`);
+                }
+
+                const results = await response.json();
+                console.log('[并行执行] 完成!', results);
+                return results;
+            } catch (error) {
+                console.error('[并行执行] 失败:', error);
+                throw error;
+            }
+        }
+
+        function parseWorkflowOutput(text, type) {
+            const result = {};
+            
+            if (type === 'design') {
+                result.architecture = extractMermaidDiagram(text, 0);
+                result.sequence = extractMermaidDiagram(text, 1);
+                result.database = extractDatabaseSection(text);
+                result.apis = extractAPISection(text);
+            } else if (type === 'performance') {
+                result.risks = extractPerformanceRisks(text);
+            } else if (type === 'standards') {
+                result.checkTable = extractStandardsCheckTable(text);
+                result.confirmations = extractConfirmationsTable(text);
+            }
+            
+            return result;
+        }
+
+        function extractMermaidDiagram(text, index = 0) {
+            const matches = text.match(/```mermaid\n([\s\S]*?)```/g);
+            if (matches && matches[index]) {
+                return matches[index].replace(/```mermaid\n|```/g, '').trim();
+            }
+            return '';
+        }
+
+        function extractDatabaseSection(text) {
+            const section = text.match(/##\s*3\.\s*数据库表结构([\s\S]*?)(?=##\s*4\.|$)/i);
+            if (!section) return '';
+            return section[1].trim();
+        }
+
+        function extractAPISection(text) {
+            const section = text.match(/##\s*4\.\s*RESTful\s*API\s*接口定义([\s\S]*?)(?=##|$)/i);
+            if (!section) return '';
+            return section[1].trim();
+        }
+
+        function extractPerformanceRisks(text) {
+            const risks = [];
+            const riskPattern = /###\s*风险\d+\s*\n([\s\S]*?)(?=###|$)/g;
+            let match;
+            
+            while ((match = riskPattern.exec(text)) !== null) {
+                const riskText = match[1];
+                const risk = {
+                    dimension: extractField(riskText, '维度'),
+                    level: extractField(riskText, '风险等级'),
+                    evidence: extractField(riskText, 'PRD证据'),
+                    analysis: extractField(riskText, '风险分析'),
+                    suggestion: extractField(riskText, '优化建议'),
+                    reference: extractField(riskText, '参考文档')
+                };
+                if (risk.dimension) {
+                    risks.push(risk);
+                }
+            }
+            
+            return risks;
+        }
+
+        function extractField(text, fieldName) {
+            const pattern = new RegExp(`-\\s*\\*\\*${fieldName}\\*\\*[：:](.*?)(?=\\n-|$)`, 's');
+            const match = text.match(pattern);
+            return match ? match[1].trim() : '';
+        }
+
+        function extractStandardsCheckTable(text) {
+            const section = text.match(/##\s*规范自查([\s\S]*?)(?=##|$)/);
+            if (!section) return '';
+            return section[1].trim();
+        }
+
+        function extractConfirmationsTable(text) {
+            const section = text.match(/##\s*待确认与风险点([\s\S]*?)(?=##|$)/);
+            if (!section) return '';
+            return section[1].trim();
+        }
+
+        function renderDesignSection(data) {
+            if (!data.success || !data.data) {
+                console.error('[概要设计] 数据为空或执行失败');
+                return;
+            }
+
+            const text = data.data?.data?.outputs?.text || data.data?.outputs?.text || '';
+            console.log('[概要设计] 原始输出:', text.substring(0, 500));
+            const parsed = parseWorkflowOutput(text, 'design');
+
+            if (parsed.architecture) {
+                const archContainer = document.querySelector('#subsection2-1');
+                if (archContainer) {
+                    archContainer.innerHTML = `
+                        <h3 class="doc-subsection-title">2.1 系统架构图</h3>
+                        <div style="padding: 20px; background: #f8f9fb; border-radius: 8px; margin: 16px 0;">
+                            <pre class="mermaid">${parsed.architecture}</pre>
+                        </div>
+                    `;
+                }
+            }
+
+            if (parsed.sequence) {
+                const seqContainer = document.querySelector('#subsection2-2');
+                if (seqContainer) {
+                    seqContainer.innerHTML = `
+                        <h3 class="doc-subsection-title">2.2 业务流程时序图</h3>
+                        <div style="padding: 20px; background: #f8f9fb; border-radius: 8px; margin: 16px 0;">
+                            <pre class="mermaid">${parsed.sequence}</pre>
+                        </div>
+                    `;
+                }
+            }
+
+            if (parsed.database) {
+                const dbContainer = document.querySelector('#subsection2-3');
+                if (dbContainer) {
+                    dbContainer.innerHTML = `
+                        <h3 class="doc-subsection-title">2.3 数据库表结构</h3>
+                        <div class="text-block" style="white-space: pre-wrap; line-height: 1.8;">${parsed.database}</div>
+                    `;
+                }
+            }
+
+            if (parsed.apis) {
+                const apiContainer = document.querySelector('#subsection2-4');
+                if (apiContainer) {
+                    apiContainer.innerHTML = `
+                        <h3 class="doc-subsection-title">2.4 RESTful API接口定义</h3>
+                        <div class="text-block" style="white-space: pre-wrap; line-height: 1.8;">${parsed.apis}</div>
+                    `;
+                }
+            }
+
+            if (typeof mermaid !== 'undefined') {
+                setTimeout(() => {
+                    mermaid.init(undefined, document.querySelectorAll('.mermaid'));
+                }, 100);
+            }
+        }
+
+        function renderPerformanceSection(data) {
+            if (!data.success || !data.data) {
+                console.error('[性能评估] 数据为空或执行失败');
+                return;
+            }
+
+            const text = data.data?.data?.outputs?.text || data.data?.outputs?.text || '';
+            console.log('[性能评估] 原始输出:', text.substring(0, 500));
+            const parsed = parseWorkflowOutput(text, 'performance');
+
+            if (parsed.risks && parsed.risks.length > 0) {
+                const section3 = document.querySelector('#section3');
+                if (section3) {
+                    let html = '<h2 class="doc-section-title">3. 性能评估</h2>';
+                    
+                    parsed.risks.forEach((risk, index) => {
+                        const subsectionId = `subsection3-${index + 1}`;
+                        html += `
+                            <div class="doc-subsection" id="${subsectionId}">
+                                <h3 class="doc-subsection-title">3.${index + 1} ${risk.dimension}</h3>
+                                <ul class="text-list">
+                                    <li><strong>风险等级：</strong>${risk.level}</li>
+                                    ${risk.evidence ? `<li><strong>PRD证据：</strong>${risk.evidence}</li>` : ''}
+                                    ${risk.analysis ? `<li><strong>风险分析：</strong>${risk.analysis}</li>` : ''}
+                                    ${risk.suggestion ? `<li><strong>优化建议：</strong>${risk.suggestion}</li>` : ''}
+                                    ${risk.reference ? `<li><strong>参考文档：</strong>${risk.reference}</li>` : ''}
+                                </ul>
+                            </div>
+                        `;
+                    });
+                    
+                    section3.innerHTML = html;
+                }
+            }
+        }
+
+        function renderStandardsSection(data) {
+            if (!data.success || !data.data) {
+                console.error('[规范约束] 数据为空或执行失败');
+                return;
+            }
+
+            const text = data.data?.data?.outputs?.text || data.data?.outputs?.text || '';
+            console.log('[规范约束] 原始输出:', text.substring(0, 500));
+            const parsed = parseWorkflowOutput(text, 'standards');
+
+            const section4 = document.querySelector('#section4');
+            if (section4) {
+                let html = '<h2 class="doc-section-title">4. 规范约束</h2>';
+                
+                if (parsed.checkTable) {
+                    html += `
+                        <div class="doc-subsection" id="subsection4-1">
+                            <h3 class="doc-subsection-title">4.1 规范自查</h3>
+                            <div style="overflow-x: auto;">
+                                ${convertMarkdownTableToHTML(parsed.checkTable)}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                if (parsed.confirmations) {
+                    html += `
+                        <div class="doc-subsection" id="subsection4-2">
+                            <h3 class="doc-subsection-title">4.2 待确认与风险点</h3>
+                            <div style="overflow-x: auto;">
+                                ${convertMarkdownTableToHTML(parsed.confirmations)}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                section4.innerHTML = html;
+            }
+        }
+
+        function convertMarkdownTableToHTML(markdownTable) {
+            const lines = markdownTable.trim().split('\n').filter(line => line.trim());
+            if (lines.length < 2) return markdownTable;
+
+            const headers = lines[0].split('|').map(h => h.trim()).filter(h => h);
+            const rows = lines.slice(2).map(line => 
+                line.split('|').map(cell => cell.trim()).filter(cell => cell !== '')
+            );
+
+            let html = '<table style="width: 100%; border-collapse: collapse; margin: 16px 0;">';
+            html += '<thead><tr>';
+            headers.forEach(header => {
+                html += `<th style="border: 1px solid #e8ecf1; padding: 12px; background: #f8f9fb; font-weight: 600; text-align: left;">${header}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            
+            rows.forEach(row => {
+                html += '<tr>';
+                row.forEach(cell => {
+                    html += `<td style="border: 1px solid #e8ecf1; padding: 12px;">${cell}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            return html;
+        }
+
+        function updateOutlineForPerformance() {
+            const section3 = document.querySelector('#section3');
+            if (!section3) return;
+
+            const subsections = section3.querySelectorAll('.doc-subsection');
+            const outlineSection3 = document.querySelector('#outlineList > li > a[data-section="section3"]')?.parentElement;
+            
+            if (outlineSection3 && subsections.length > 0) {
+                let subListHTML = '<ul class="outline-sub-list">';
+                subsections.forEach((sub, index) => {
+                    const id = sub.id;
+                    const title = sub.querySelector('.doc-subsection-title')?.textContent || `风险${index + 1}`;
+                    subListHTML += `<li><a href="#${id}" data-section="${id}"><span class="sub-dot"></span>${title}</a></li>`;
+                });
+                subListHTML += '</ul>';
+                
+                const existingSubList = outlineSection3.querySelector('.outline-sub-list');
+                if (existingSubList) {
+                    existingSubList.remove();
+                }
+                outlineSection3.innerHTML += subListHTML;
+                
+                // 重新绑定点击事件
+                rebindOutlineEvents();
+            }
+        }
+
+        function updateOutlineForStandards() {
+            const section4 = document.querySelector('#section4');
+            if (!section4) return;
+
+            const subsections = section4.querySelectorAll('.doc-subsection');
+            const outlineSection4 = document.querySelector('#outlineList > li > a[data-section="section4"]')?.parentElement;
+            
+            if (outlineSection4 && subsections.length > 0) {
+                let subListHTML = '<ul class="outline-sub-list">';
+                subsections.forEach((sub, index) => {
+                    const id = sub.id;
+                    const title = sub.querySelector('.doc-subsection-title')?.textContent || `规范${index + 1}`;
+                    subListHTML += `<li><a href="#${id}" data-section="${id}"><span class="sub-dot"></span>${title}</a></li>`;
+                });
+                subListHTML += '</ul>';
+                
+                const existingSubList = outlineSection4.querySelector('.outline-sub-list');
+                if (existingSubList) {
+                    existingSubList.remove();
+                }
+                outlineSection4.innerHTML += subListHTML;
+                
+                // 重新绑定点击事件
+                rebindOutlineEvents();
+            }
+        }
+
+        function rebindOutlineEvents() {
+            outlineList.querySelectorAll('a').forEach(link => {
+                link.removeEventListener('click', handleOutlineClick);
+                link.addEventListener('click', handleOutlineClick);
+            });
+        }
+
+        function handleOutlineClick(e) {
+            e.preventDefault();
+            const sectionId = this.getAttribute('data-section');
+            const target = document.getElementById(sectionId);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setActiveOutline(sectionId);
+            }
+        }
+
+        function showLoadingOverlay() {
+            const overlay = document.createElement('div');
+            overlay.id = 'loadingOverlay';
+            overlay.style.cssText = `
+                position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(255,255,255,0.95); z-index: 9999;
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+            `;
+            overlay.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; border: 4px solid #e8ecf1; border-top-color: #2563eb;
+                                border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
+                    <h3 style="font-size: 18px; color: #1a1a2e; margin-bottom: 8px;">AI正在生成技术方案...</h3>
+                    <p style="font-size: 14px; color: #6b7280;">并行调用3个工作流,请稍候</p>
+                    <div style="margin-top: 20px; display: flex; gap: 12px; font-size: 13px;">
+                        <span id="statusDesign" style="color: #9ca3af;">⏳ 概要设计</span>
+                        <span id="statusPerformance" style="color: #9ca3af;">⏳ 性能评估</span>
+                        <span id="statusStandards" style="color: #9ca3af;">⏳ 规范约束</span>
+                    </div>
+                </div>
+                <style>
+                    @keyframes spin { to { transform: rotate(360deg); } }
+                </style>
+            `;
+            document.body.appendChild(overlay);
+        }
+
+        function updateLoadingStatus(type, success) {
+            const statusEl = document.getElementById(`status${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            if (statusEl) {
+                statusEl.style.color = success ? '#16a34a' : '#ef4444';
+                statusEl.textContent = success ? `✓ ${statusEl.textContent.slice(2)}` : `✗ ${statusEl.textContent.slice(2)}`;
+            }
+        }
+
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) overlay.remove();
+        }
+
+        async function initTechSolution() {
+            const fileData = sessionStorage.getItem('uploadedFile');
+            if (!fileData) {
+                console.warn('[初始化] 未找到上传的文件,跳过Dify调用');
+                return;
+            }
+
+            try {
+                const { name, type, dataUrl } = JSON.parse(fileData);
+                console.log('[初始化] 准备处理文件:', name);
+                
+                const blob = await fetch(dataUrl).then(r => r.blob());
+                const file = new File([blob], name, { type: type });
+
+                showLoadingOverlay();
+
+                const user = 'user-' + Date.now();
+                
+                console.log('[初始化] 开始上传文件...');
+                const fileId = await uploadFileToDify(file, user);
+                console.log('[初始化] 文件上传成功, file_id:', fileId);
+                
+                console.log('[初始化] 开始并行调用3个工作流...');
+                const results = await runAllWorkflows(fileId, user);
+                console.log('[初始化] 工作流调用完成:', results);
+
+                if (results.design?.success) {
+                    console.log('[概要设计] 响应结构:', JSON.stringify(results.design.data).substring(0, 500));
+                    rawWorkflowOutputs.design = results.design.data?.data?.outputs?.text || results.design.data?.outputs?.text || '';
+                    updateLoadingStatus('design', true);
+                    renderDesignSection(results.design);
+                } else {
+                    console.error('[概要设计] 执行失败:', results.design?.error);
+                    updateLoadingStatus('design', false);
+                }
+
+                if (results.performance?.success) {
+                    rawWorkflowOutputs.performance = results.performance.data?.data?.outputs?.text || results.performance.data?.outputs?.text || '';
+                    console.log('[性能评估] 开始渲染...');
+                    updateLoadingStatus('performance', true);
+                    renderPerformanceSection(results.performance);
+                    updateOutlineForPerformance();
+                } else {
+                    console.error('[性能评估] 执行失败:', results.performance?.error);
+                    updateLoadingStatus('performance', false);
+                }
+
+                if (results.standards?.success) {
+                    rawWorkflowOutputs.standards = results.standards.data?.data?.outputs?.text || results.standards.data?.outputs?.text || '';
+                    console.log('[规范约束] 开始渲染...');
+                    updateLoadingStatus('standards', true);
+                    renderStandardsSection(results.standards);
+                    updateOutlineForStandards();
+                } else {
+                    console.error('[规范约束] 执行失败:', results.standards?.error);
+                    updateLoadingStatus('standards', false);
+                }
+
+                setTimeout(hideLoadingOverlay, 1500);
+
+            } catch (error) {
+                console.error('[初始化] 失败:', error);
+                hideLoadingOverlay();
+                alert('技术方案生成失败: ' + error.message + '\n\n请检查:\n1. 代理服务器是否正常运行\n2. Dify API配置是否正确\n3. 查看浏览器控制台获取详细错误');
+            }
+        }
+
+        let rawWorkflowOutputs = { design: '', performance: '', standards: '' };
+
+        window.addEventListener('DOMContentLoaded', function() {
+            // 渲染写死的 Mermaid 图表
+            if (typeof mermaid !== 'undefined') {
+                mermaid.run({ querySelector: '.mermaid' });
+            }
+            initTechSolution();
+        });
+
+        // ===== 大纲导航核心交互 =====
+
+        const docContent = document.getElementById('docContent');
+        const outlineList = document.getElementById('outlineList');
+        const allSectionIds = [
+            'section1',
+            'section2', 'subsection2-1', 'subsection2-2', 'subsection2-3', 'subsection2-4',
+            'section3', 'subsection3-1', 'subsection3-2', 'subsection3-3', 'subsection3-4',
+            'section4', 'subsection4-1', 'subsection4-2',
+            'section5', 'subsection5-1', 'subsection5-2'
+        ];
+
+        // 1. 点击大纲项 → 平滑滚动 + 高亮
+        outlineList.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const sectionId = this.getAttribute('data-section');
+                const target = document.getElementById(sectionId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    setActiveOutline(sectionId);
+                }
+            });
+        });
+
+        // 2. 点击一级目录 → 展开/折叠子目录
+        outlineList.querySelectorAll(':scope > li > a').forEach(parentLink => {
+            parentLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                const parentLi = this.parentElement;
+                const sectionId = this.getAttribute('data-section');
+                const target = document.getElementById(sectionId);
+
+                // 切换展开/折叠
+                parentLi.classList.toggle('expanded');
+
+                // 滚动到目标
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                setActiveOutline(sectionId);
+            });
+        });
+
+        // 3. 滚动监听 → 自动高亮当前章节（Intersection Observer）
+        const observerOptions = {
+            root: null,
+            rootMargin: '-80px 0px -40% 0px',
+            threshold: 0
+        };
+
+        let currentActiveSection = 'section1';
+        const visibleSections = new Set(); // 跟踪当前可见的章节
+
+        // 一级章节与子章节的映射
+        const sectionChildrenMap = {};
+        allSectionIds.forEach(id => {
+            const match = id.match(/^section(\d+)$/);
+            if (match) {
+                const num = match[1];
+                sectionChildrenMap[id] = allSectionIds.filter(sid => sid.startsWith('subsection' + num + '-'));
+            }
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const sectionId = entry.target.id;
+                
+                if (entry.isIntersecting) {
+                    visibleSections.add(sectionId);
+                    setActiveOutline(sectionId);
+                    currentActiveSection = sectionId;
+                    
+                    // 展开对应的一级章节
+                    const parentSectionId = getParentSectionId(sectionId);
+                    if (parentSectionId) {
+                        expandOutlineSection(parentSectionId);
+                    }
+                } else {
+                    visibleSections.delete(sectionId);
+                    // 任何章节离开视口时，检查其父级是否该折叠
+                    const parentSectionId = getParentSectionId(sectionId);
+                    if (parentSectionId) {
+                        collapseIfNotVisible(parentSectionId);
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // 获取子章节对应的一级章节ID
+        function getParentSectionId(sectionId) {
+            if (sectionId.match(/^section\d+$/)) return sectionId;
+            const match = sectionId.match(/^subsection(\d+)-/);
+            if (match) return 'section' + match[1];
+            return null;
+        }
+
+        // 展开大纲中的指定章节
+        function expandOutlineSection(sectionId) {
+            const parentLi = outlineList.querySelector(`:scope > li > a[data-section="${sectionId}"]`)?.parentElement;
+            if (parentLi) parentLi.classList.add('expanded');
+        }
+
+        // 检查并折叠不可见的章节
+        function collapseIfNotVisible(sectionId) {
+            const parentLi = outlineList.querySelector(`:scope > li > a[data-section="${sectionId}"]`)?.parentElement;
+            if (!parentLi) return;
+            
+            // 获取该章节的所有子章节ID
+            const subSections = sectionChildrenMap[sectionId] || [];
+            
+            // 检查是否有任何子章节可见
+            const hasVisibleChild = subSections.some(id => visibleSections.has(id));
+            
+            // 如果章节本身和所有子章节都不可见，则折叠
+            if (!visibleSections.has(sectionId) && !hasVisibleChild) {
+                parentLi.classList.remove('expanded');
+            }
+        }
+
+        // 观察所有章节和子章节
+        allSectionIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) observer.observe(el);
+        });
+
+        // 4. 设置大纲高亮状态
+        function setActiveOutline(sectionId) {
+            // 清除所有高亮
+            outlineList.querySelectorAll('a').forEach(a => a.classList.remove('active'));
+
+            // 高亮当前项
+            const activeLink = outlineList.querySelector(`a[data-section="${sectionId}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+
+                // 如果是子项，确保父级展开
+                const parentLi = activeLink.closest('.outline-list > li');
+                if (parentLi && activeLink.closest('.outline-sub-list')) {
+                    parentLi.classList.add('expanded');
+                }
+            }
+
+            // 如果是一级目录，也高亮它
+            const isParent = outlineList.querySelector(`:scope > li > a[data-section="${sectionId}"]`);
+            if (isParent) {
+                isParent.classList.add('active');
+            }
+
+            // 如果是子项，同时高亮父级
+            const subLink = outlineList.querySelector(`.outline-sub-list a[data-section="${sectionId}"]`);
+            if (subLink) {
+                const parentLi = subLink.closest('.outline-list > li');
+                const parentLink = parentLi.querySelector(':scope > a');
+                parentLink.classList.add('active');
+            }
+
+            updateProgress(sectionId);
+        }
+
+        // 5. 阅读进度计算
+        function updateProgress(sectionId) {
+            const index = allSectionIds.indexOf(sectionId);
+            const percent = Math.round(((index + 1) / allSectionIds.length) * 100);
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        // 6. 滚动进度条（基于滚动位置）
+        docContent.addEventListener('scroll', updateScrollProgress);
+        window.addEventListener('scroll', updateScrollProgress);
+
+        function updateScrollProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const percent = Math.min(100, Math.round((scrollTop / docHeight) * 100));
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+        }
+
+        // ===== 历史会话功能 =====
+        
+        // 历史会话数据（示例）
+        const chatHistoryData = [
+            {
+                id: 1,
+                title: '合同审批流程优化',
+                preview: '针对合同审批并发冲突问题，建议采用乐观锁机制...',
+                time: '2026-07-14 14:30',
+                active: false
+            },
+            {
+                id: 2,
+                title: '数据库表结构设计',
+                preview: 'contract_info表的amount字段建议改为DECIMAL(18,2)...',
+                time: '2026-07-14 13:15',
+                active: false
+            },
+            {
+                id: 3,
+                title: 'API接口规范确认',
+                preview: '需要增加批量创建接口，支持一次创建多个合同...',
+                time: '2026-07-14 11:20',
+                active: false
+            },
+            {
+                id: 4,
+                title: '性能优化建议',
+                preview: '建议引入Elasticsearch建立全文索引，提升检索性能...',
+                time: '2026-07-13 16:45',
+                active: false
+            },
+            {
+                id: 5,
+                title: '安全规范审查',
+                preview: '敏感数据加密存储方案确认，使用AES-256算法...',
+                time: '2026-07-13 10:30',
+                active: true
+            }
+        ];
+
+        let currentSessionId = 5; // 当前会话ID
+
+        // 切换历史会话下拉列表
+        function toggleHistoryDropdown(event) {
+            event.preventDefault();
+            const dropdown = document.getElementById('chatHistoryDropdown');
+            dropdown.classList.toggle('show');
+            
+            if (dropdown.classList.contains('show')) {
+                renderHistoryList();
+            }
+        }
+
+        // 渲染历史会话列表
+        function renderHistoryList() {
+            const list = document.getElementById('chatHistoryList');
+            list.innerHTML = '';
+            
+            chatHistoryData.forEach(session => {
+                const li = document.createElement('li');
+                li.className = 'chat-history-item' + (session.id === currentSessionId ? ' active' : '');
+                li.innerHTML = `
+                    <div class="chat-history-item-content" onclick="switchSession(${session.id})">
+                        <div class="chat-history-item-title">${session.title}</div>
+                        <div class="chat-history-item-preview">${session.preview}</div>
+                    </div>
+                    <span class="chat-history-item-time">${session.time}</span>
+                    <button class="chat-history-item-delete" onclick="deleteSession(event, ${session.id})">×</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // 切换会话
+        function switchSession(sessionId) {
+            currentSessionId = sessionId;
+            const session = chatHistoryData.find(s => s.id === sessionId);
+            
+            if (session) {
+                // 清空当前消息
+                chatMessages.innerHTML = '';
+                
+                // 加载历史消息（模拟）
+                addChatMessage('你好！这是"' + session.title + '"会话的历史记录。', 'ai');
+                addChatMessage(session.preview, 'user');
+                addChatMessage('收到！我会针对这个问题给出建议...', 'ai');
+                
+                // 更新列表状态
+                renderHistoryList();
+                
+                // 关闭下拉列表
+                document.getElementById('chatHistoryDropdown').classList.remove('show');
+            }
+        }
+
+        // 删除会话
+        function deleteSession(event, sessionId) {
+            event.stopPropagation();
+            if (confirm('确定要删除这个会话吗？')) {
+                const index = chatHistoryData.findIndex(s => s.id === sessionId);
+                if (index > -1) {
+                    chatHistoryData.splice(index, 1);
+                    renderHistoryList();
+                }
+            }
+        }
+
+        // 新建会话
+        function createNewSession() {
+            const newId = Math.max(...chatHistoryData.map(s => s.id)) + 1;
+            const now = new Date();
+            const timeStr = now.getFullYear() + '-' + 
+                String(now.getMonth()+1).padStart(2,'0') + '-' + 
+                String(now.getDate()).padStart(2,'0') + ' ' + 
+                String(now.getHours()).padStart(2,'0') + ':' + 
+                String(now.getMinutes()).padStart(2,'0');
+            
+            chatHistoryData.unshift({
+                id: newId,
+                title: '新会话',
+                preview: '开始新的对话...',
+                time: timeStr,
+                active: true
+            });
+            
+            currentSessionId = newId;
+            currentConversationId = '';
+            
+            // 清空当前消息
+            chatMessages.innerHTML = `
+                <div class="chat-welcome">输入您需要我协助的事项吧！</div>
+                <div class="chat-tips-title">小贴士</div>
+                <ul class="chat-tips-list">
+                    <li>可以通过对话框下方"#"引用知识库获取相关产品知识，可能获取更准确的回答</li>
+                    <li>对话框中支持直接黏贴流程图、产品原型草稿等图片生成原型、PRD</li>
+                </ul>
+            `;
+            
+            renderHistoryList();
+            document.getElementById('chatHistoryDropdown').classList.remove('show');
+        }
+
+        // 点击外部关闭下拉列表
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('chatHistoryDropdown');
+            const historyLink = event.target.closest('.chat-top-bar a');
+            
+            if (!dropdown.contains(event.target) && !historyLink) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // 添加聊天消息（辅助函数）
+        function addChatMessage(text, type) {
+            const now = new Date();
+            const timeStr = now.getFullYear() + '-' + 
+                String(now.getMonth()+1).padStart(2,'0') + '-' + 
+                String(now.getDate()).padStart(2,'0') + ' ' + 
+                String(now.getHours()).padStart(2,'0') + ':' + 
+                String(now.getMinutes()).padStart(2,'0') + ':' + 
+                String(now.getSeconds()).padStart(2,'0');
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = type === 'user' ? 'chat-msg-user' : 'chat-msg-ai';
+            
+            if (type === 'user') {
+                msgDiv.innerHTML = `
+                    <div class="chat-msg-user-header">
+                        <div class="chat-avatar-user">J</div>
+                        <span class="chat-msg-user-name">赵健伯</span>
+                    </div>
+                    <div class="chat-msg-user-time">${timeStr}</div>
+                    <div class="chat-msg-user-bubble">${text}</div>
+                `;
+            } else {
+                msgDiv.innerHTML = `
+                    <div class="chat-msg-ai-header">
+                        <div class="chat-avatar-ai"></div>
+                        <span class="chat-msg-ai-name">AI架构师</span>
+                    </div>
+                    <div class="chat-msg-ai-time">${timeStr}</div>
+                    <div class="chat-msg-ai-bubble">${text}</div>
+                `;
+            }
+            
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // ===== 聊天框交互 =====
+
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatQuoteTag = document.getElementById('chatQuoteTag');
+        const chatQuoteText = document.getElementById('chatQuoteText');
+        let selectedText = '';
+        let currentConversationId = '';
+
+        async function callDifyChat(query) {
+            const resp = await fetch(`${PROXY_BASE_URL}/api/dify/chat`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query: query,
+                    conversationId: currentConversationId,
+                    user: 'techbridge-user'
+                }),
+            });
+            if (!resp.ok) {
+                const errText = await resp.text();
+                throw new Error(resp.status + ' ' + errText);
+            }
+            const json = await resp.json();
+            if (json.conversation_id) {
+                currentConversationId = json.conversation_id;
+            }
+            return json.answer;
+        }
+
+        // 选中文本时显示引用标签
+        docContent.addEventListener('mouseup', function() {
+            const selection = window.getSelection();
+            selectedText = selection.toString().trim();
+            if (selectedText.length > 0) {
+                // 截断过长的文本
+                const displayText = selectedText.length > 30 ? selectedText.substring(0, 30) + '...' : selectedText;
+                chatQuoteText.textContent = displayText;
+                chatQuoteTag.classList.add('show');
+            }
+        });
+
+        // 关闭引用标签
+        function closeQuoteTag() {
+            chatQuoteTag.classList.remove('show');
+            selectedText = '';
+        }
+
+        // 发送消息
+        function sendChatMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            const now = new Date();
+            const timeStr = now.getFullYear() + '-' + 
+                String(now.getMonth()+1).padStart(2,'0') + '-' + 
+                String(now.getDate()).padStart(2,'0') + ' ' + 
+                String(now.getHours()).padStart(2,'0') + ':' + 
+                String(now.getMinutes()).padStart(2,'0') + ':' + 
+                String(now.getSeconds()).padStart(2,'0');
+
+            // 添加用户消息
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-msg-user';
+            userMsg.innerHTML = `
+                <div class="chat-msg-user-header">
+                    <div class="chat-avatar-user">J</div>
+                    <span class="chat-msg-user-name">赵健伯</span>
+                </div>
+                <div class="chat-msg-user-time">${timeStr}</div>
+                <div class="chat-msg-user-bubble">${message}</div>
+            `;
+            chatMessages.appendChild(userMsg);
+            chatInput.value = '';
+
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'chat-msg-ai';
+            typingIndicator.id = 'typingIndicator';
+            typingIndicator.innerHTML = `
+                <div class="chat-msg-ai-header">
+                    <div class="chat-avatar-ai"></div>
+                    <span class="chat-msg-ai-name">AI架构师</span>
+                </div>
+                <div class="chat-msg-ai-bubble" style="color: #9ca3af;">正在思考...</div>
+            `;
+            chatMessages.appendChild(typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            callDifyChat(message).then(reply => {
+                const indicator = document.getElementById('typingIndicator');
+                if (indicator) indicator.remove();
+
+                const aiTime = new Date();
+                const aiTimeStr = aiTime.getFullYear() + '-' + 
+                    String(aiTime.getMonth()+1).padStart(2,'0') + '-' + 
+                    String(aiTime.getDate()).padStart(2,'0') + ' ' + 
+                    String(aiTime.getHours()).padStart(2,'0') + ':' + 
+                    String(aiTime.getMinutes()).padStart(2,'0') + ':' + 
+                    String(aiTime.getSeconds()).padStart(2,'0');
+
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'chat-msg-ai';
+                aiMsg.innerHTML = `
+                    <div class="chat-msg-ai-header">
+                        <div class="chat-avatar-ai"></div>
+                        <span class="chat-msg-ai-name">AI架构师</span>
+                    </div>
+                    <div class="chat-msg-ai-time">${aiTimeStr}</div>
+                    <div class="chat-msg-ai-bubble">${reply}</div>
+                `;
+                chatMessages.appendChild(aiMsg);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }).catch(err => {
+                const indicator = document.getElementById('typingIndicator');
+                if (indicator) indicator.remove();
+
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'chat-msg-ai';
+                aiMsg.innerHTML = `
+                    <div class="chat-msg-ai-header">
+                        <div class="chat-avatar-ai"></div>
+                        <span class="chat-msg-ai-name">系统提示</span>
+                    </div>
+                    <div class="chat-msg-ai-bubble" style="color:#ef4444;">调用失败: ${err.message}</div>
+                `;
+                chatMessages.appendChild(aiMsg);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // 清空引用标签
+            closeQuoteTag();
+        }
+
+        // Enter发送，Shift+Enter换行
+        chatInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        });
+
+        // 点击弹窗外部关闭
+
+        function saveAndNavigate() {
+            const docContentEl = document.getElementById('docContent');
+            const data = {
+                htmlContent: docContentEl.innerHTML,
+                rawOutputs: rawWorkflowOutputs,
+                savedAt: new Date().toISOString()
+            };
+            try {
+                sessionStorage.setItem('techSolutionData', JSON.stringify(data));
+            } catch (e) {
+                console.warn('sessionStorage save failed, trying without rawOutputs:', e);
+                const lite = { htmlContent: docContentEl.innerHTML, savedAt: new Date().toISOString() };
+                sessionStorage.setItem('techSolutionData', JSON.stringify(lite));
+            }
+            window.location.href = 'final-output.html';
+        }
+
+        // 初始化：设置第一个为active，但不展开任何章节
+        setActiveOutline('section1');
+        // 确保所有大纲默认折叠
+        outlineList.querySelectorAll(':scope > li').forEach(li => li.classList.remove('expanded'));
+    </script>
+
+</body>
+</html>

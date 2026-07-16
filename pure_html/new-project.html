@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechBridge - 新建方案</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background-color: #f8f9fb;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        /* ===== 顶部导航栏 ===== */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            height: 56px;
+            background: #fff;
+            border-bottom: 1px solid #e8ecf1;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar-left { display: flex; align-items: center; gap: 8px; }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .logo-text { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .logo-text .brand { color: #0052cc; }
+
+        .nav-links { display: flex; align-items: center; gap: 24px; }
+        .nav-links a {
+            text-decoration: none; color: #6b7280; font-size: 14px;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active { color: #2563eb; }
+
+        .navbar-right { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: #2563eb; color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 500;
+        }
+
+        /* ===== 主内容区 ===== */
+        .main-content { max-width: 960px; margin: 0 auto; padding: 24px 40px 48px; }
+
+        .back-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            color: #6b7280; font-size: 14px; text-decoration: none;
+            margin-bottom: 20px; transition: color 0.2s;
+        }
+        .back-link:hover { color: #2563eb; }
+        .back-link svg { width: 16px; height: 16px; fill: #6b7280; }
+        .back-link:hover svg { fill: #2563eb; }
+
+        .page-title { font-size: 24px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+        .page-subtitle { font-size: 14px; color: #6b7280; margin-bottom: 28px; }
+
+        /* ===== 上传区域 ===== */
+        .upload-card {
+            background: #fff; border: 1px solid #e8ecf1;
+            border-radius: 12px; padding: 32px; margin-bottom: 20px;
+        }
+        .upload-zone {
+            border: 2px dashed #d1d5db; border-radius: 12px;
+            padding: 48px 32px; text-align: center; cursor: pointer;
+            transition: all 0.2s; background: #fafbfc;
+        }
+        .upload-zone:hover { border-color: #2563eb; background: #f0f4ff; }
+        .upload-zone.dragover { border-color: #2563eb; background: #e8f0fe; }
+        .upload-icon {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: #dbeafe; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 16px;
+        }
+        .upload-icon svg { width: 28px; height: 28px; fill: #2563eb; }
+        .upload-zone h3 { font-size: 16px; font-weight: 500; color: #1a1a2e; margin-bottom: 8px; }
+        .upload-zone p { font-size: 13px; color: #9ca3af; }
+
+        .uploaded-file {
+            display: none; align-items: center; justify-content: space-between;
+            padding: 12px 16px; background: #f0fdf4; border: 1px solid #bbf7d0;
+            border-radius: 8px; margin-top: 16px;
+        }
+        .uploaded-file.show { display: flex; }
+        .uploaded-file-left { display: flex; align-items: center; gap: 10px; }
+        .uploaded-file-left svg { width: 20px; height: 20px; fill: #16a34a; }
+        .uploaded-file-left .file-name { font-size: 14px; font-weight: 500; color: #1a1a2e; }
+        .uploaded-file-left .file-size { font-size: 13px; color: #9ca3af; }
+        .btn-remove { background: none; border: none; color: #ef4444; font-size: 13px; cursor: pointer; }
+        .btn-remove:hover { color: #dc2626; }
+
+        /* ===== 表单卡片 ===== */
+        .form-card {
+            background: #fff; border: 1px solid #e8ecf1;
+            border-radius: 12px; padding: 24px 28px; margin-bottom: 20px;
+        }
+        .form-card label { display: block; font-size: 14px; font-weight: 500; color: #1a1a2e; margin-bottom: 12px; }
+        .form-card label .optional { font-weight: 400; color: #9ca3af; }
+
+        /* ===== 树形多选选择器 ===== */
+        .tree-select-wrapper { position: relative; }
+        .tree-select-trigger {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 42px; padding: 8px 14px; border: 1px solid #d1d5db; border-radius: 8px;
+            background: #fff; cursor: pointer; transition: border-color 0.2s; user-select: none;
+            width: 100%; box-sizing: border-box; overflow: hidden;
+        }
+        .tree-select-trigger.expanded-height {
+            height: auto;
+            min-height: 42px;
+            align-items: flex-start;
+        }
+        .tree-select-trigger:hover { border-color: #2563eb; }
+        .tree-select-trigger.active { border-color: #2563eb; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        .tree-select-trigger .trigger-tags { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+        .tree-select-trigger .trigger-placeholder { font-size: 14px; color: #9ca3af; line-height: 24px; }
+        .tree-select-trigger .trigger-arrow { font-size: 16px; color: #9ca3af; margin-left: 8px; flex-shrink: 0; line-height: 24px; transition: transform 0.2s; }
+        .tree-select-trigger.active .trigger-arrow { transform: rotate(180deg); }
+
+        .trigger-tag {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 4px 8px; background: #eff6ff; border: 1px solid #2563eb;
+            border-radius: 4px; font-size: 13px; color: #2563eb;
+            line-height: 16px; white-space: nowrap;
+        }
+        .trigger-tag .tag-remove {
+            cursor: pointer; font-size: 12px; color: #2563eb; line-height: 1;
+            padding: 0 2px;
+        }
+        .trigger-tag .tag-remove:hover { color: #1d4ed8; }
+
+        .tree-select-dropdown {
+            display: none; position: absolute; top: 100%; left: 0; width: 100%;
+            background: #fff; border: 1px solid #2563eb; border-top: none;
+            border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;
+            height: 320px; overflow-y: auto; z-index: 50;
+            padding: 8px 0; box-sizing: border-box;
+        }
+        .tree-select-dropdown.show { display: block; }
+
+        .tree-node { }
+        .tree-node-header {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 14px; cursor: pointer; transition: background 0.15s;
+            font-size: 14px; color: #374151;
+        }
+        .tree-node-header:hover { background: #f0f4ff; }
+        .tree-node-header .tree-checkbox {
+            width: 16px; height: 16px; border: 1.5px solid #d1d5db; border-radius: 3px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; transition: all 0.15s; cursor: pointer;
+        }
+        .tree-node-header .tree-checkbox.checked {
+            background: #2563eb; border-color: #2563eb;
+        }
+        .tree-node-header .tree-checkbox.checked::after {
+            content: '✓'; color: #fff; font-size: 11px; font-weight: bold;
+        }
+        .tree-node-header .tree-toggle {
+            width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 14px; color: #9ca3af; flex-shrink: 0; cursor: pointer;
+        }
+        .tree-node-header .tree-toggle:hover { color: #2563eb; }
+        .tree-node-header .tree-toggle-empty { 
+            width: 20px; 
+            height: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .tree-node-header .tree-label { user-select: none; flex: 1; }
+
+        .tree-children { display: block; }
+        .tree-children.collapsed { display: none; }
+        .tree-children .tree-node-header { padding-left: 44px; }
+        .tree-children .tree-children .tree-node-header { padding-left: 68px; }
+        .tree-children .tree-children .tree-children .tree-node-header { padding-left: 92px; }
+        .tree-children .tree-children .tree-children .tree-children .tree-node-header { padding-left: 116px; }
+        .tree-children .tree-children .tree-node-header .tree-checkbox { margin-right: 0; }
+        .tree-children .tree-children .tree-node-header .tree-toggle-empty { display: none; }
+
+        .textarea-wrapper { position: relative; }
+        .custom-textarea {
+            width: 100%; min-height: 120px; padding: 12px 14px;
+            border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; font-family: inherit; color: #1a1a2e;
+            resize: vertical; outline: none; transition: border-color 0.2s;
+        }
+        .custom-textarea:focus { border-color: #2563eb; }
+        .custom-textarea::placeholder { color: #9ca3af; }
+        .char-counter { text-align: right; font-size: 13px; color: #9ca3af; margin-top: 6px; }
+
+        /* ===== 开始解析按钮 ===== */
+        .btn-parse-wrapper { display: flex; justify-content: center; margin: 28px 0; }
+        .btn-parse {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 12px 32px; background: #2563eb; color: #fff;
+            border: none; border-radius: 8px; font-size: 15px; font-weight: 500;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-parse:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+        .btn-parse:disabled { background: #93c5fd; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-parse svg { width: 18px; height: 18px; fill: #fff; }
+
+        /* ===== 最近上传 ===== */
+        .recent-card { background: #fff; border: 1px solid #e8ecf1; border-radius: 12px; padding: 24px 28px; }
+        .recent-card h3 { font-size: 15px; font-weight: 600; color: #1a1a2e; margin-bottom: 16px; }
+        .recent-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 0; border-bottom: 1px solid #f0f2f5;
+        }
+        .recent-item:last-child { border-bottom: none; }
+        .recent-item-left { display: flex; align-items: center; gap: 12px; }
+        .recent-item-left svg { width: 22px; height: 22px; fill: #9ca3af; }
+        .recent-item-info .file-name { font-size: 14px; font-weight: 500; color: #1a1a2e; margin-bottom: 2px; }
+        .recent-item-info .file-date { font-size: 13px; color: #9ca3af; }
+        .btn-reparse { background: none; border: none; color: #2563eb; font-size: 13px; cursor: pointer; }
+        .btn-reparse:hover { color: #1d4ed8; text-decoration: underline; }
+
+        /* ===== Loading 遮罩 ===== */
+        .loading-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3); z-index: 200;
+            align-items: center; justify-content: center;
+        }
+        .loading-overlay.show { display: flex; }
+        .loading-box { background: #fff; border-radius: 12px; padding: 32px 48px; text-align: center; }
+        .spinner {
+            width: 36px; height: 36px;
+            border: 3px solid #e5e7eb; border-top-color: #2563eb;
+            border-radius: 50%; animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-box p { font-size: 14px; color: #6b7280; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="index.html" class="logo">
+                <img src="data:image/webp;base64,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AABYTVAACwMAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuNi1jMTQyIDc5LjE2MDkyNCwgMjAxNy8wNy8xMy0wMTowNjozOSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENDIChXaW5kb3dzKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpGM0Q0MEZGNUFCODgxMUVBQTkxMEE3NjY5ODVFOUI2MiIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpGM0Q0MEZGNkFCODgxMUVBQTkxMEE3NjY5ODVFOUI2MiI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOkYzRDQwRkYzQUI4ODExRUFBOTEwQTc2Njk4NUU5QjYyIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOkYzRDQwRkY0QUI4ODExRUFBOTEwQTc2Njk4NUU5QjYyIi8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+AA==" alt="Midea" style="height:24px;">
+                <span class="logo-text">TechBridge</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html" onclick="window.location.href='index.html'; return false;">首页</a>
+                <a href="my-projects.html" onclick="window.location.href='my-projects.html'; return false;">我的方案</a>
+                <a href="记忆空间 - 知识库管理 - Midea TechBridge (1).html" onclick="window.location.href=encodeURI('记忆空间 - 知识库管理 - Midea TechBridge (1).html'); return false;">记忆空间</a>
+            </div>
+        </div>
+        <div class="navbar-right">
+            <div class="avatar">J</div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <a href="index.html" class="back-link">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            返回首页
+        </a>
+
+        <h1 class="page-title">新建技术方案</h1>
+        <p class="page-subtitle">上传PRD文档，AI将自动解析并生成技术方案</p>
+
+        <div class="upload-card">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">
+                    <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                </div>
+                <h3>点击或拖拽上传PRD文档</h3>
+                <p>支持 .docx/.pdf/.md，最大50MB</p>
+                <input type="file" id="fileInput" accept=".docx,.pdf,.md" style="display:none">
+            </div>
+            <div class="uploaded-file" id="uploadedFile">
+                <div class="uploaded-file-left">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg>
+                    <div>
+                        <span class="file-name" id="fileName"></span>
+                        <span class="file-size" id="fileSize"></span>
+                    </div>
+                </div>
+                <button class="btn-remove" id="btnRemove"> 删除</button>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <label>业务线（可选，AI会自动判断）</label>
+            <div class="tree-select-wrapper" id="treeSelectWrapper">
+                <div class="tree-select-trigger" id="treeSelectTrigger">
+                    <div class="trigger-tags" id="triggerTags">
+                        <span class="trigger-placeholder" id="triggerPlaceholder">请选择业务线（留空则由AI自动判断）</span>
+                    </div>
+                    <span class="trigger-arrow">▾</span>
+                </div>
+                <div class="tree-select-dropdown" id="treeSelectDropdown">
+                    <div class="tree-node">
+                        <div class="tree-node-header" data-node="enterprise">
+                            <div class="tree-checkbox" data-checkbox="enterprise"></div>
+                            <span class="tree-toggle collapsed" data-target="enterprise-children">▸</span>
+                            <span class="tree-label">企业数字平台</span>
+                        </div>
+                        <div class="tree-children collapsed" id="enterprise-children">
+                            <!-- 应用中心 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="application-center">
+                                    <div class="tree-checkbox" data-checkbox="application-center"></div>
+                                    <span class="tree-toggle collapsed" data-target="ac-children">▸</span>
+                                    <span class="tree-label">应用中心</span>
+                                </div>
+                                <div class="tree-children collapsed" id="ac-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-aigc"><div class="tree-checkbox" data-checkbox="ac-aigc"></div><span class="tree-toggle-empty"></span><span class="tree-label">AIGC</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-marketing"><div class="tree-checkbox" data-checkbox="ac-marketing"></div><span class="tree-toggle-empty"></span><span class="tree-label">营销系统</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-international"><div class="tree-checkbox" data-checkbox="ac-international"></div><span class="tree-toggle-empty"></span><span class="tree-label">国际系统</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-tob"><div class="tree-checkbox" data-checkbox="ac-tob"></div><span class="tree-toggle-empty"></span><span class="tree-label">ToB系统</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-supply"><div class="tree-checkbox" data-checkbox="ac-supply"></div><span class="tree-toggle-empty"></span><span class="tree-label">供应链系统</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-shared"><div class="tree-checkbox" data-checkbox="ac-shared"></div><span class="tree-toggle-empty"></span><span class="tree-label">共享系统</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-rd"><div class="tree-checkbox" data-checkbox="ac-rd"></div><span class="tree-toggle-empty"></span><span class="tree-label">研发系统</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-finance"><div class="tree-checkbox" data-checkbox="ac-finance"></div><span class="tree-toggle-empty"></span><span class="tree-label">金融系统</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-techops"><div class="tree-checkbox" data-checkbox="ac-techops"></div><span class="tree-toggle-empty"></span><span class="tree-label">技术运营</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ac-bp"><div class="tree-checkbox" data-checkbox="ac-bp"></div><span class="tree-toggle-empty"></span><span class="tree-label">BP</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 软件工程院 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="software-engineering">
+                                    <div class="tree-checkbox" data-checkbox="software-engineering"></div>
+                                    <span class="tree-toggle collapsed" data-target="se-children">▸</span>
+                                    <span class="tree-label">软件工程院</span>
+                                </div>
+                                <div class="tree-children collapsed" id="se-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="se-data-platform"><div class="tree-checkbox" data-checkbox="se-data-platform"></div><span class="tree-toggle-empty"></span><span class="tree-label">数据平台</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="se-cloud-native"><div class="tree-checkbox" data-checkbox="se-cloud-native"></div><span class="tree-toggle-empty"></span><span class="tree-label">云原生系统</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="se-devops"><div class="tree-checkbox" data-checkbox="se-devops"></div><span class="tree-toggle-empty"></span><span class="tree-label">研发效能与智能办公</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="se-security"><div class="tree-checkbox" data-checkbox="se-security"></div><span class="tree-toggle-empty"></span><span class="tree-label">信息安全</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="se-bp"><div class="tree-checkbox" data-checkbox="se-bp"></div><span class="tree-toggle-empty"></span><span class="tree-label">BP</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 数据业务 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="data-business">
+                                    <div class="tree-checkbox" data-checkbox="data-business"></div>
+                                    <span class="tree-toggle collapsed" data-target="db-children">▸</span>
+                                    <span class="tree-label">数据业务</span>
+                                </div>
+                                <div class="tree-children collapsed" id="db-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="db-product"><div class="tree-checkbox" data-checkbox="db-product"></div><span class="tree-toggle-empty"></span><span class="tree-label">数据产品及应用</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="db-asset"><div class="tree-checkbox" data-checkbox="db-asset"></div><span class="tree-toggle-empty"></span><span class="tree-label">数据资产</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="db-tech"><div class="tree-checkbox" data-checkbox="db-tech"></div><span class="tree-toggle-empty"></span><span class="tree-label">数据技术</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="db-bp"><div class="tree-checkbox" data-checkbox="db-bp"></div><span class="tree-toggle-empty"></span><span class="tree-label">BP</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 流程与架构 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="process-architecture">
+                                    <div class="tree-checkbox" data-checkbox="process-architecture"></div>
+                                    <span class="tree-toggle collapsed" data-target="pa-children">▸</span>
+                                    <span class="tree-label">流程与架构</span>
+                                </div>
+                                <div class="tree-children collapsed" id="pa-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pa-business-unit"><div class="tree-checkbox" data-checkbox="pa-business-unit"></div><span class="tree-toggle-empty"></span><span class="tree-label">事业部数字化</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pa-process-reform"><div class="tree-checkbox" data-checkbox="pa-process-reform"></div><span class="tree-toggle-empty"></span><span class="tree-label">流程变革</span></div></div>
+                                </div>
+                            </div>
+                            <!-- HRBP -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="hrbp">
+                                    <div class="tree-checkbox" data-checkbox="hrbp"></div>
+                                    <span class="tree-toggle collapsed" data-target="hrbp-children">▸</span>
+                                    <span class="tree-label">HRBP</span>
+                                </div>
+                                <div class="tree-children collapsed" id="hrbp-children">
+                                </div>
+                            </div>
+                            <!-- 财经 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="finance">
+                                    <div class="tree-checkbox" data-checkbox="finance"></div>
+                                    <span class="tree-toggle collapsed" data-target="finance-children">▸</span>
+                                    <span class="tree-label">财经</span>
+                                </div>
+                                <div class="tree-children collapsed" id="finance-children">
+                                </div>
+                            </div>
+                            <!-- 海外数字化 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="overseas-digital">
+                                    <div class="tree-checkbox" data-checkbox="overseas-digital"></div>
+                                    <span class="tree-toggle collapsed" data-target="od-children">▸</span>
+                                    <span class="tree-label">海外数字化</span>
+                                </div>
+                                <div class="tree-children collapsed" id="od-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="od-apac"><div class="tree-checkbox" data-checkbox="od-apac"></div><span class="tree-toggle-empty"></span><span class="tree-label">亚太区域共享中心</span></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 中央研究院 -->
+                    <div class="tree-node">
+                        <div class="tree-node-header" data-node="central-research">
+                            <div class="tree-checkbox" data-checkbox="central-research"></div>
+                            <span class="tree-toggle collapsed" data-target="cr-children">▸</span>
+                            <span class="tree-label">中央研究院</span>
+                        </div>
+                        <div class="tree-children collapsed" id="cr-children">
+                            <!-- 机械与动力研究所 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="cr-mechanical">
+                                    <div class="tree-checkbox" data-checkbox="cr-mechanical"></div>
+                                    <span class="tree-toggle collapsed" data-target="cr-mech-children">▸</span>
+                                    <span class="tree-label">机械与动力研究所</span>
+                                </div>
+                                <div class="tree-children collapsed" id="cr-mech-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-mech-structure"><div class="tree-checkbox" data-checkbox="cr-mech-structure"></div><span class="tree-toggle-empty"></span><span class="tree-label">结构动力学</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-mech-power"><div class="tree-checkbox" data-checkbox="cr-mech-power"></div><span class="tree-toggle-empty"></span><span class="tree-label">动力机械</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-mech-thermal"><div class="tree-checkbox" data-checkbox="cr-mech-thermal"></div><span class="tree-toggle-empty"></span><span class="tree-label">热流动力学</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-mech-heat"><div class="tree-checkbox" data-checkbox="cr-mech-heat"></div><span class="tree-toggle-empty"></span><span class="tree-label">先进热管理</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-mech-system"><div class="tree-checkbox" data-checkbox="cr-mech-system"></div><span class="tree-toggle-empty"></span><span class="tree-label">系统集成与控制</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 机器人研究所 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="cr-robot">
+                                    <div class="tree-checkbox" data-checkbox="cr-robot"></div>
+                                    <span class="tree-toggle collapsed" data-target="cr-robot-children">▸</span>
+                                    <span class="tree-label">机器人研究所</span>
+                                </div>
+                                <div class="tree-children collapsed" id="cr-robot-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-robot-mechatronic"><div class="tree-checkbox" data-checkbox="cr-robot-mechatronic"></div><span class="tree-toggle-empty"></span><span class="tree-label">机电设计</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-robot-precision"><div class="tree-checkbox" data-checkbox="cr-robot-precision"></div><span class="tree-toggle-empty"></span><span class="tree-label">精密传动</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-robot-motion"><div class="tree-checkbox" data-checkbox="cr-robot-motion"></div><span class="tree-toggle-empty"></span><span class="tree-label">运动控制</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-robot-motor"><div class="tree-checkbox" data-checkbox="cr-robot-motor"></div><span class="tree-toggle-empty"></span><span class="tree-label">电机驱动</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 电气与电子研究所 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="cr-electrical">
+                                    <div class="tree-checkbox" data-checkbox="cr-electrical"></div>
+                                    <span class="tree-toggle collapsed" data-target="cr-elec-children">▸</span>
+                                    <span class="tree-label">电气与电子研究所</span>
+                                </div>
+                                <div class="tree-children collapsed" id="cr-elec-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-elec-electromagnetic"><div class="tree-checkbox" data-checkbox="cr-elec-electromagnetic"></div><span class="tree-toggle-empty"></span><span class="tree-label">电磁技术</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-elec-power"><div class="tree-checkbox" data-checkbox="cr-elec-power"></div><span class="tree-toggle-empty"></span><span class="tree-label">电力电子</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-elec-measurement"><div class="tree-checkbox" data-checkbox="cr-elec-measurement"></div><span class="tree-toggle-empty"></span><span class="tree-label">电子测控</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 材料研究所 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="cr-material">
+                                    <div class="tree-checkbox" data-checkbox="cr-material"></div>
+                                    <span class="tree-toggle collapsed" data-target="cr-material-children">▸</span>
+                                    <span class="tree-label">材料研究所</span>
+                                </div>
+                                <div class="tree-children collapsed" id="cr-material-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-material-functional"><div class="tree-checkbox" data-checkbox="cr-material-functional"></div><span class="tree-toggle-empty"></span><span class="tree-label">功能材料与涂层</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-material-health"><div class="tree-checkbox" data-checkbox="cr-material-health"></div><span class="tree-toggle-empty"></span><span class="tree-label">健康材料与腐蚀</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 具身机器人创新中心 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="cr-embodied">
+                                    <div class="tree-checkbox" data-checkbox="cr-embodied"></div>
+                                    <span class="tree-toggle collapsed" data-target="cr-embodied-children">▸</span>
+                                    <span class="tree-label">具身机器人创新中心</span>
+                                </div>
+                                <div class="tree-children collapsed" id="cr-embodied-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-embodied-tech"><div class="tree-checkbox" data-checkbox="cr-embodied-tech"></div><span class="tree-toggle-empty"></span><span class="tree-label">具身技术</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-embodied-product"><div class="tree-checkbox" data-checkbox="cr-embodied-product"></div><span class="tree-toggle-empty"></span><span class="tree-label">具身产品</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-embodied-business"><div class="tree-checkbox" data-checkbox="cr-embodied-business"></div><span class="tree-toggle-empty"></span><span class="tree-label">具身业务拓展</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 创新研究中心 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="cr-innovation">
+                                    <div class="tree-checkbox" data-checkbox="cr-innovation"></div>
+                                    <span class="tree-toggle collapsed" data-target="cr-innovation-children">▸</span>
+                                    <span class="tree-label">创新研究中心</span>
+                                </div>
+                                <div class="tree-children collapsed" id="cr-innovation-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-innovation-lab"><div class="tree-checkbox" data-checkbox="cr-innovation-lab"></div><span class="tree-toggle-empty"></span><span class="tree-label">实验平台</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-innovation-tech"><div class="tree-checkbox" data-checkbox="cr-innovation-tech"></div><span class="tree-toggle-empty"></span><span class="tree-label">技术创新平台</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 研究组织财经管理 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="cr-finance">
+                                    <div class="tree-checkbox" data-checkbox="cr-finance"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">研究组织财经管理</span>
+                                </div>
+                            </div>
+                            <!-- HRBP -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="cr-hrbp">
+                                    <div class="tree-checkbox" data-checkbox="cr-hrbp"></div>
+                                    <span class="tree-toggle collapsed" data-target="cr-hrbp-children">▸</span>
+                                    <span class="tree-label">HRBP</span>
+                                </div>
+                                <div class="tree-children collapsed" id="cr-hrbp-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-hrbp-shared"><div class="tree-checkbox" data-checkbox="cr-hrbp-shared"></div><span class="tree-toggle-empty"></span><span class="tree-label">共享支持</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-hrbp-rd"><div class="tree-checkbox" data-checkbox="cr-hrbp-rd"></div><span class="tree-toggle-empty"></span><span class="tree-label">研发支持</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 科技创新 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="cr-tech">
+                                    <div class="tree-checkbox" data-checkbox="cr-tech"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">科技创新</span>
+                                </div>
+                            </div>
+                            <!-- 日本研发中心 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="cr-japan">
+                                    <div class="tree-checkbox" data-checkbox="cr-japan"></div>
+                                    <span class="tree-toggle collapsed" data-target="cr-japan-children">▸</span>
+                                    <span class="tree-label">日本研发中心</span>
+                                </div>
+                                <div class="tree-children collapsed" id="cr-japan-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-group"><div class="tree-checkbox" data-checkbox="cr-japan-group"></div><span class="tree-toggle-empty"></span><span class="tree-label">集团共享团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-fridge"><div class="tree-checkbox" data-checkbox="cr-japan-fridge"></div><span class="tree-toggle-empty"></span><span class="tree-label">冰箱事业部团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-ac"><div class="tree-checkbox" data-checkbox="cr-japan-ac"></div><span class="tree-toggle-empty"></span><span class="tree-label">家用空调事业部团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-kitchen"><div class="tree-checkbox" data-checkbox="cr-japan-kitchen"></div><span class="tree-toggle-empty"></span><span class="tree-label">厨房和热水事业部团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-function"><div class="tree-checkbox" data-checkbox="cr-japan-function"></div><span class="tree-toggle-empty"></span><span class="tree-label">职能团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-building"><div class="tree-checkbox" data-checkbox="cr-japan-building"></div><span class="tree-toggle-empty"></span><span class="tree-label">楼宇科技事业部团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-research"><div class="tree-checkbox" data-checkbox="cr-japan-research"></div><span class="tree-toggle-empty"></span><span class="tree-label">中研团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-microwave"><div class="tree-checkbox" data-checkbox="cr-japan-microwave"></div><span class="tree-toggle-empty"></span><span class="tree-label">微波和烤箱事业部团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-washer"><div class="tree-checkbox" data-checkbox="cr-japan-washer"></div><span class="tree-toggle-empty"></span><span class="tree-label">洗衣机事业部团队</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="cr-japan-industrial"><div class="tree-checkbox" data-checkbox="cr-japan-industrial"></div><span class="tree-toggle-empty"></span><span class="tree-label">工业技术事业群团队</span></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- AI研究院 -->
+                    <div class="tree-node">
+                        <div class="tree-node-header" data-node="ai-research">
+                            <div class="tree-checkbox" data-checkbox="ai-research"></div>
+                            <span class="tree-toggle collapsed" data-target="ai-children">▸</span>
+                            <span class="tree-label">AI研究院</span>
+                        </div>
+                        <div class="tree-children collapsed" id="ai-children">
+                            <!-- AI算法 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="ai-algorithm">
+                                    <div class="tree-checkbox" data-checkbox="ai-algorithm"></div>
+                                    <span class="tree-toggle collapsed" data-target="ai-algo-children">▸</span>
+                                    <span class="tree-label">AI算法</span>
+                                </div>
+                                <div class="tree-children collapsed" id="ai-algo-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ai-algo-hci"><div class="tree-checkbox" data-checkbox="ai-algo-hci"></div><span class="tree-toggle-empty"></span><span class="tree-label">人机交互</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ai-algo-cv"><div class="tree-checkbox" data-checkbox="ai-algo-cv"></div><span class="tree-toggle-empty"></span><span class="tree-label">计算机视觉</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ai-algo-basic"><div class="tree-checkbox" data-checkbox="ai-algo-basic"></div><span class="tree-toggle-empty"></span><span class="tree-label">基础算法</span></div></div>
+                                </div>
+                            </div>
+                            <!-- HRBP -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="ai-hrbp">
+                                    <div class="tree-checkbox" data-checkbox="ai-hrbp"></div>
+                                    <span class="tree-toggle collapsed" data-target="ai-hrbp-children">▸</span>
+                                    <span class="tree-label">HRBP</span>
+                                </div>
+                                <div class="tree-children collapsed" id="ai-hrbp-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ai-hrbp-shared"><div class="tree-checkbox" data-checkbox="ai-hrbp-shared"></div><span class="tree-toggle-empty"></span><span class="tree-label">共享支持</span></div></div>
+                                </div>
+                            </div>
+                            <!-- AI边端模组 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="ai-edge">
+                                    <div class="tree-checkbox" data-checkbox="ai-edge"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">AI边端模组</span>
+                                </div>
+                            </div>
+                            <!-- AI平台 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="ai-platform">
+                                    <div class="tree-checkbox" data-checkbox="ai-platform"></div>
+                                    <span class="tree-toggle collapsed" data-target="ai-plat-children">▸</span>
+                                    <span class="tree-label">AI平台</span>
+                                </div>
+                                <div class="tree-children collapsed" id="ai-plat-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ai-plat-inference"><div class="tree-checkbox" data-checkbox="ai-plat-inference"></div><span class="tree-toggle-empty"></span><span class="tree-label">训推引擎</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ai-plat-arch"><div class="tree-checkbox" data-checkbox="ai-plat-arch"></div><span class="tree-toggle-empty"></span><span class="tree-label">平台架构</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ai-plat-engineering"><div class="tree-checkbox" data-checkbox="ai-plat-engineering"></div><span class="tree-toggle-empty"></span><span class="tree-label">工程应用</span></div></div>
+                                </div>
+                            </div>
+                            <!-- AI产品与测试 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="ai-product">
+                                    <div class="tree-checkbox" data-checkbox="ai-product"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">AI产品与测试</span>
+                                </div>
+                            </div>
+                            <!-- 具身智能 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="ai-embodied">
+                                    <div class="tree-checkbox" data-checkbox="ai-embodied"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">具身智能</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 智能制造研究院 -->
+                    <div class="tree-node">
+                        <div class="tree-node-header" data-node="smart-manufacturing">
+                            <div class="tree-checkbox" data-checkbox="smart-manufacturing"></div>
+                            <span class="tree-toggle collapsed" data-target="sm-children">▸</span>
+                            <span class="tree-label">智能制造研究院</span>
+                        </div>
+                        <div class="tree-children collapsed" id="sm-children">
+                            <!-- 先进工艺研究所 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="sm-advanced">
+                                    <div class="tree-checkbox" data-checkbox="sm-advanced"></div>
+                                    <span class="tree-toggle collapsed" data-target="sm-adv-children">▸</span>
+                                    <span class="tree-label">先进工艺研究所</span>
+                                </div>
+                                <div class="tree-children collapsed" id="sm-adv-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-adv-welding"><div class="tree-checkbox" data-checkbox="sm-adv-welding"></div><span class="tree-toggle-empty"></span><span class="tree-label">焊接技术研究室</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-adv-electronic"><div class="tree-checkbox" data-checkbox="sm-adv-electronic"></div><span class="tree-toggle-empty"></span><span class="tree-label">电子技术研究室</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-adv-injection"><div class="tree-checkbox" data-checkbox="sm-adv-injection"></div><span class="tree-toggle-empty"></span><span class="tree-label">注塑钣金研究室</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 材料工程研究所 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="sm-material">
+                                    <div class="tree-checkbox" data-checkbox="sm-material"></div>
+                                    <span class="tree-toggle collapsed" data-target="sm-mat-children">▸</span>
+                                    <span class="tree-label">材料工程研究所</span>
+                                </div>
+                                <div class="tree-children collapsed" id="sm-mat-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-mat-metal"><div class="tree-checkbox" data-checkbox="sm-mat-metal"></div><span class="tree-toggle-empty"></span><span class="tree-label">金属材料研究室</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-mat-polymer"><div class="tree-checkbox" data-checkbox="sm-mat-polymer"></div><span class="tree-toggle-empty"></span><span class="tree-label">高分子材料研究室</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-mat-composite"><div class="tree-checkbox" data-checkbox="sm-mat-composite"></div><span class="tree-toggle-empty"></span><span class="tree-label">复合材料研究室</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 智能装备研究所 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="sm-equipment">
+                                    <div class="tree-checkbox" data-checkbox="sm-equipment"></div>
+                                    <span class="tree-toggle collapsed" data-target="sm-eq-children">▸</span>
+                                    <span class="tree-label">智能装备研究所</span>
+                                </div>
+                                <div class="tree-children collapsed" id="sm-eq-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-eq-mechatronic"><div class="tree-checkbox" data-checkbox="sm-eq-mechatronic"></div><span class="tree-toggle-empty"></span><span class="tree-label">机电系统研究室</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-eq-vision"><div class="tree-checkbox" data-checkbox="sm-eq-vision"></div><span class="tree-toggle-empty"></span><span class="tree-label">工业视觉研究室</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-eq-logistics"><div class="tree-checkbox" data-checkbox="sm-eq-logistics"></div><span class="tree-toggle-empty"></span><span class="tree-label">物流与自动化研究室</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 智造算法研究所 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="sm-algorithm">
+                                    <div class="tree-checkbox" data-checkbox="sm-algorithm"></div>
+                                    <span class="tree-toggle collapsed" data-target="sm-algo-children">▸</span>
+                                    <span class="tree-label">智造算法研究所</span>
+                                </div>
+                                <div class="tree-children collapsed" id="sm-algo-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-algo-control"><div class="tree-checkbox" data-checkbox="sm-algo-control"></div><span class="tree-toggle-empty"></span><span class="tree-label">测控优化研究室</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-algo-design"><div class="tree-checkbox" data-checkbox="sm-algo-design"></div><span class="tree-toggle-empty"></span><span class="tree-label">智能设计研究室</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="sm-algo-intelligence"><div class="tree-checkbox" data-checkbox="sm-algo-intelligence"></div><span class="tree-toggle-empty"></span><span class="tree-label">工业智能研究室</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 专业支持 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="sm-support">
+                                    <div class="tree-checkbox" data-checkbox="sm-support"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">专业支持</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 采购中心 -->
+                    <div class="tree-node">
+                        <div class="tree-node-header" data-node="procurement">
+                            <div class="tree-checkbox" data-checkbox="procurement"></div>
+                            <span class="tree-toggle collapsed" data-target="pc-children">▸</span>
+                            <span class="tree-label">采购中心</span>
+                        </div>
+                        <div class="tree-children collapsed" id="pc-children">
+                            <!-- 财经 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="pc-finance">
+                                    <div class="tree-checkbox" data-checkbox="pc-finance"></div>
+                                    <span class="tree-toggle collapsed" data-target="pc-fin-children">▸</span>
+                                    <span class="tree-label">财经</span>
+                                </div>
+                                <div class="tree-children collapsed" id="pc-fin-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pc-fin-management"><div class="tree-checkbox" data-checkbox="pc-fin-management"></div><span class="tree-toggle-empty"></span><span class="tree-label">财务管理</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pc-fin-support"><div class="tree-checkbox" data-checkbox="pc-fin-support"></div><span class="tree-toggle-empty"></span><span class="tree-label">业务支持</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 大宗集采 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="pc-bulk">
+                                    <div class="tree-checkbox" data-checkbox="pc-bulk"></div>
+                                    <span class="tree-toggle collapsed" data-target="pc-bulk-children">▸</span>
+                                    <span class="tree-label">大宗集采</span>
+                                </div>
+                                <div class="tree-children collapsed" id="pc-bulk-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pc-bulk-steel"><div class="tree-checkbox" data-checkbox="pc-bulk-steel"></div><span class="tree-toggle-empty"></span><span class="tree-label">钢材集采</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pc-bulk-plastic"><div class="tree-checkbox" data-checkbox="pc-bulk-plastic"></div><span class="tree-toggle-empty"></span><span class="tree-label">塑料与新品类集采</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 计划物流 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="pc-logistics">
+                                    <div class="tree-checkbox" data-checkbox="pc-logistics"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">计划物流</span>
+                                </div>
+                            </div>
+                            <!-- 业务拓展 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="pc-business">
+                                    <div class="tree-checkbox" data-checkbox="pc-business"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">业务拓展</span>
+                                </div>
+                            </div>
+                            <!-- 加工配送部 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="pc-processing">
+                                    <div class="tree-checkbox" data-checkbox="pc-processing"></div>
+                                    <span class="tree-toggle collapsed" data-target="pc-proc-children">▸</span>
+                                    <span class="tree-label">加工配送部</span>
+                                </div>
+                                <div class="tree-children collapsed" id="pc-proc-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pc-proc-shunde"><div class="tree-checkbox" data-checkbox="pc-proc-shunde"></div><span class="tree-toggle-empty"></span><span class="tree-label">顺德工厂</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pc-proc-hefei"><div class="tree-checkbox" data-checkbox="pc-proc-hefei"></div><span class="tree-toggle-empty"></span><span class="tree-label">合肥工厂</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="pc-proc-wuhu"><div class="tree-checkbox" data-checkbox="pc-proc-wuhu"></div><span class="tree-toggle-empty"></span><span class="tree-label">芜湖工厂</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 采购协同管理 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="pc-collaboration">
+                                    <div class="tree-checkbox" data-checkbox="pc-collaboration"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">采购协同管理</span>
+                                </div>
+                            </div>
+                            <!-- 电子集采 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="pc-electronic">
+                                    <div class="tree-checkbox" data-checkbox="pc-electronic"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">电子集采</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 电子公司 -->
+                    <div class="tree-node">
+                        <div class="tree-node-header" data-node="electronics">
+                            <div class="tree-checkbox" data-checkbox="electronics"></div>
+                            <span class="tree-toggle collapsed" data-target="ec-children">▸</span>
+                            <span class="tree-label">电子公司</span>
+                        </div>
+                        <div class="tree-children collapsed" id="ec-children">
+                            <!-- 业务拓展 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="ec-business">
+                                    <div class="tree-checkbox" data-checkbox="ec-business"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">业务拓展</span>
+                                </div>
+                            </div>
+                            <!-- 智控开发 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="ec-smart">
+                                    <div class="tree-checkbox" data-checkbox="ec-smart"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">智控开发</span>
+                                </div>
+                            </div>
+                            <!-- 电控开发 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="ec-electric">
+                                    <div class="tree-checkbox" data-checkbox="ec-electric"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">电控开发</span>
+                                </div>
+                            </div>
+                            <!-- 品质管理 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="ec-quality">
+                                    <div class="tree-checkbox" data-checkbox="ec-quality"></div>
+                                    <span class="tree-toggle collapsed" data-target="ec-qual-children">▸</span>
+                                    <span class="tree-label">品质管理</span>
+                                </div>
+                                <div class="tree-children collapsed" id="ec-qual-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ec-qual-mature"><div class="tree-checkbox" data-checkbox="ec-qual-mature"></div><span class="tree-toggle-empty"></span><span class="tree-label">成熟业务电子品质</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 供应链 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="ec-supply">
+                                    <div class="tree-checkbox" data-checkbox="ec-supply"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">供应链</span>
+                                </div>
+                            </div>
+                            <!-- 职能支持 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="ec-support">
+                                    <div class="tree-checkbox" data-checkbox="ec-support"></div>
+                                    <span class="tree-toggle collapsed" data-target="ec-sup-children">▸</span>
+                                    <span class="tree-label">职能支持</span>
+                                </div>
+                                <div class="tree-children collapsed" id="ec-sup-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ec-sup-hrbp"><div class="tree-checkbox" data-checkbox="ec-sup-hrbp"></div><span class="tree-toggle-empty"></span><span class="tree-label">HRBP</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ec-sup-finance"><div class="tree-checkbox" data-checkbox="ec-sup-finance"></div><span class="tree-toggle-empty"></span><span class="tree-label">财经</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 制造平台 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="ec-manufacturing">
+                                    <div class="tree-checkbox" data-checkbox="ec-manufacturing"></div>
+                                    <span class="tree-toggle collapsed" data-target="ec-mfg-children">▸</span>
+                                    <span class="tree-label">制造平台</span>
+                                </div>
+                                <div class="tree-children collapsed" id="ec-mfg-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ec-mfg-highend"><div class="tree-checkbox" data-checkbox="ec-mfg-highend"></div><span class="tree-toggle-empty"></span><span class="tree-label">高端电子</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ec-mfg-mature"><div class="tree-checkbox" data-checkbox="ec-mfg-mature"></div><span class="tree-toggle-empty"></span><span class="tree-label">成熟业务电子工厂</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="ec-mfg-smart"><div class="tree-checkbox" data-checkbox="ec-mfg-smart"></div><span class="tree-toggle-empty"></span><span class="tree-label">智能制造</span></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 美的金融 -->
+                    <div class="tree-node">
+                        <div class="tree-node-header" data-node="midea-finance">
+                            <div class="tree-checkbox" data-checkbox="midea-finance"></div>
+                            <span class="tree-toggle collapsed" data-target="mf-children">▸</span>
+                            <span class="tree-label">美的金融</span>
+                        </div>
+                        <div class="tree-children collapsed" id="mf-children">
+                            <!-- 金融业务 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="mf-business">
+                                    <div class="tree-checkbox" data-checkbox="mf-business"></div>
+                                    <span class="tree-toggle collapsed" data-target="mf-biz-children">▸</span>
+                                    <span class="tree-label">金融业务</span>
+                                </div>
+                                <div class="tree-children collapsed" id="mf-biz-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="mf-biz-shunde"><div class="tree-checkbox" data-checkbox="mf-biz-shunde"></div><span class="tree-toggle-empty"></span><span class="tree-label">顺德分部</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="mf-biz-anhui"><div class="tree-checkbox" data-checkbox="mf-biz-anhui"></div><span class="tree-toggle-empty"></span><span class="tree-label">安徽分部</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="mf-biz-ningbo"><div class="tree-checkbox" data-checkbox="mf-biz-ningbo"></div><span class="tree-toggle-empty"></span><span class="tree-label">宁波分部</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="mf-biz-chongqing"><div class="tree-checkbox" data-checkbox="mf-biz-chongqing"></div><span class="tree-toggle-empty"></span><span class="tree-label">重庆分部</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="mf-biz-product"><div class="tree-checkbox" data-checkbox="mf-biz-product"></div><span class="tree-toggle-empty"></span><span class="tree-label">产品与运营</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="mf-biz-thailand"><div class="tree-checkbox" data-checkbox="mf-biz-thailand"></div><span class="tree-toggle-empty"></span><span class="tree-label">泰国分部</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 风险管理 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="mf-risk">
+                                    <div class="tree-checkbox" data-checkbox="mf-risk"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">风险管理</span>
+                                </div>
+                            </div>
+                            <!-- 金融科技 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-node="mf-fintech">
+                                    <div class="tree-checkbox" data-checkbox="mf-fintech"></div>
+                                    <span class="tree-toggle collapsed" data-target="mf-ft-children">▸</span>
+                                    <span class="tree-label">金融科技</span>
+                                </div>
+                                <div class="tree-children collapsed" id="mf-ft-children">
+                                    <div class="tree-node"><div class="tree-node-header" data-value="mf-ft-data"><div class="tree-checkbox" data-checkbox="mf-ft-data"></div><span class="tree-toggle-empty"></span><span class="tree-label">数据与 AI 开发</span></div></div>
+                                    <div class="tree-node"><div class="tree-node-header" data-value="mf-ft-tech"><div class="tree-checkbox" data-checkbox="mf-ft-tech"></div><span class="tree-toggle-empty"></span><span class="tree-label">技术开发</span></div></div>
+                                </div>
+                            </div>
+                            <!-- 财经 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="mf-finance">
+                                    <div class="tree-checkbox" data-checkbox="mf-finance"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">财经</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 美的资本 -->
+                    <div class="tree-node">
+                        <div class="tree-node-header" data-node="midea-capital">
+                            <div class="tree-checkbox" data-checkbox="midea-capital"></div>
+                            <span class="tree-toggle collapsed" data-target="mc-children">▸</span>
+                            <span class="tree-label">美的资本</span>
+                        </div>
+                        <div class="tree-children collapsed" id="mc-children">
+                            <!-- 经营管理 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="mc-operation">
+                                    <div class="tree-checkbox" data-checkbox="mc-operation"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">经营管理</span>
+                                </div>
+                            </div>
+                            <!-- 风控 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="mc-risk">
+                                    <div class="tree-checkbox" data-checkbox="mc-risk"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">风控</span>
+                                </div>
+                            </div>
+                            <!-- 投资部 -->
+                            <div class="tree-node">
+                                <div class="tree-node-header" data-value="mc-investment">
+                                    <div class="tree-checkbox" data-checkbox="mc-investment"></div>
+                                    <span class="tree-toggle-empty"></span>
+                                    <span class="tree-label">投资部</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" id="businessLine" value="">
+        </div>
+
+        <div class="form-card">
+            <label>补充说明 <span class="optional">（可选）</span></label>
+            <div class="textarea-wrapper">
+                <textarea class="custom-textarea" id="supplementText" placeholder="请输入背景信息或特殊要求..." maxlength="2000"></textarea>
+            </div>
+            <div class="char-counter"><span id="charCount">0</span>/2000</div>
+        </div>
+
+        <div class="btn-parse-wrapper">
+            <button class="btn-parse" id="btnParse" disabled>
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                开始解析
+            </button>
+        </div>
+
+        <div class="recent-card">
+            <h3>最近上传</h3>
+            <div class="recent-item">
+                <div class="recent-item-left">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg>
+                    <div class="recent-item-info">
+                        <div class="file-name">合同管理需求PRD.docx</div>
+                        <div class="file-date">2026-07-08 14:30</div>
+                    </div>
+                </div>
+                <button class="btn-reparse">重新解析</button>
+            </div>
+            <div class="recent-item">
+                <div class="recent-item-left">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13zM6 20V4h5v7h7v9H6z"/></svg>
+                    <div class="recent-item-info">
+                        <div class="file-name">供应链优化方案.pdf</div>
+                        <div class="file-date">2026-07-05 10:15</div>
+                    </div>
+                </div>
+                <button class="btn-reparse">重新解析</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <p>AI正在解析文档，请稍候...</p>
+        </div>
+    </div>
+
+    <script>
+        const PROXY_BASE_URL = 'http://localhost:3000';
+
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const uploadedFile = document.getElementById('uploadedFile');
+        const fileNameEl = document.getElementById('fileName');
+        const fileSizeEl = document.getElementById('fileSize');
+        const btnRemove = document.getElementById('btnRemove');
+        const btnParse = document.getElementById('btnParse');
+        const supplementText = document.getElementById('supplementText');
+        const charCount = document.getElementById('charCount');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        let currentFile = null;
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+        uploadZone.addEventListener('dragleave', () => { uploadZone.classList.remove('dragover'); });
+        uploadZone.addEventListener('drop', (e) => { e.preventDefault(); uploadZone.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
+        fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+        function handleFile(file) {
+            const validTypes = ['.docx', '.pdf', '.md'];
+            const ext = '.' + file.name.split('.').pop().toLowerCase();
+            if (!validTypes.includes(ext)) { alert('仅支持 .docx / .pdf / .md 格式'); return; }
+            if (file.size > 50 * 1024 * 1024) { alert('文件大小不能超过50MB'); return; }
+            fileNameEl.textContent = file.name;
+            fileSizeEl.textContent = ` (${(file.size / 1024 / 1024).toFixed(1)}MB)`;
+            uploadedFile.classList.add('show');
+            btnParse.disabled = false;
+            currentFile = file;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const fileData = {
+                    name: file.name,
+                    type: file.type,
+                    size: file.size,
+                    dataUrl: e.target.result
+                };
+                sessionStorage.setItem('uploadedFile', JSON.stringify(fileData));
+                console.log('[文件保存] 已保存到 sessionStorage:', file.name);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        btnRemove.addEventListener('click', () => { uploadedFile.classList.remove('show'); fileInput.value = ''; btnParse.disabled = true; currentFile = null; });
+        supplementText.addEventListener('input', () => { charCount.textContent = supplementText.value.length; });
+
+        // ===== 树形多选选择器交互 =====
+        const treeTrigger = document.getElementById('treeSelectTrigger');
+        const treeDropdown = document.getElementById('treeSelectDropdown');
+        const triggerTags = document.getElementById('triggerTags');
+        const businessLineInput = document.getElementById('businessLine');
+
+        // 存储选中的值
+        let selectedValues = new Set();
+        const valueLabelMap = {
+            // 应用中心子项
+            'ac-aigc': 'AIGC',
+            'ac-marketing': '营销系统',
+            'ac-international': '国际系统',
+            'ac-tob': 'ToB系统',
+            'ac-supply': '供应链系统',
+            'ac-shared': '共享系统',
+            'ac-rd': '研发系统',
+            'ac-finance': '金融系统',
+            'ac-techops': '技术运营',
+            'ac-bp': 'BP',
+            // 软件工程院子项
+            'se-data-platform': '数据平台',
+            'se-cloud-native': '云原生系统',
+            'se-devops': '研发效能与智能办公',
+            'se-security': '信息安全',
+            'se-bp': 'BP',
+            // 数据业务子项
+            'db-product': '数据产品及应用',
+            'db-asset': '数据资产',
+            'db-tech': '数据技术',
+            'db-bp': 'BP',
+            // 流程与架构子项
+            'pa-business-unit': '事业部数字化',
+            'pa-process-reform': '流程变革',
+            // 海外数字化子项
+            'od-apac': '亚太区域共享中心',
+            // 中央研究院 - 机械与动力研究所
+            'cr-mech-structure': '结构动力学',
+            'cr-mech-power': '动力机械',
+            'cr-mech-thermal': '热流动力学',
+            'cr-mech-heat': '先进热管理',
+            'cr-mech-system': '系统集成与控制',
+            // 中央研究院 - 机器人研究所
+            'cr-robot-mechatronic': '机电设计',
+            'cr-robot-precision': '精密传动',
+            'cr-robot-motion': '运动控制',
+            'cr-robot-motor': '电机驱动',
+            // 中央研究院 - 电气与电子研究所
+            'cr-elec-electromagnetic': '电磁技术',
+            'cr-elec-power': '电力电子',
+            'cr-elec-measurement': '电子测控',
+            // 中央研究院 - 材料研究所
+            'cr-material-functional': '功能材料与涂层',
+            'cr-material-health': '健康材料与腐蚀',
+            // 中央研究院 - 具身机器人创新中心
+            'cr-embodied-tech': '具身技术',
+            'cr-embodied-product': '具身产品',
+            'cr-embodied-business': '具身业务拓展',
+            // 中央研究院 - 创新研究中心
+            'cr-innovation-lab': '实验平台',
+            'cr-innovation-tech': '技术创新平台',
+            // 中央研究院 - 研究组织财经管理（叶子节点）
+            'cr-finance': '研究组织财经管理',
+            // 中央研究院 - HRBP
+            'cr-hrbp-shared': '共享支持',
+            'cr-hrbp-rd': '研发支持',
+            // 中央研究院 - 科技创新（叶子节点）
+            'cr-tech': '科技创新',
+            // 中央研究院 - 日本研发中心
+            'cr-japan-group': '集团共享团队',
+            'cr-japan-fridge': '冰箱事业部团队',
+            'cr-japan-ac': '家用空调事业部团队',
+            'cr-japan-kitchen': '厨房和热水事业部团队',
+            'cr-japan-function': '职能团队',
+            'cr-japan-building': '楼宇科技事业部团队',
+            'cr-japan-research': '中研团队',
+            'cr-japan-microwave': '微波和烤箱事业部团队',
+            'cr-japan-washer': '洗衣机事业部团队',
+            'cr-japan-industrial': '工业技术事业群团队',
+            // AI研究院子项
+            'ai-algo-hci': '人机交互',
+            'ai-algo-cv': '计算机视觉',
+            'ai-algo-basic': '基础算法',
+            'ai-hrbp-shared': '共享支持',
+            'ai-edge': 'AI边端模组',
+            'ai-plat-inference': '训推引擎',
+            'ai-plat-arch': '平台架构',
+            'ai-plat-engineering': '工程应用',
+            'ai-product': 'AI产品与测试',
+            'ai-embodied': '具身智能',
+            // 智能制造研究院子项
+            'sm-adv-welding': '焊接技术研究室',
+            'sm-adv-electronic': '电子技术研究室',
+            'sm-adv-injection': '注塑钣金研究室',
+            'sm-mat-metal': '金属材料研究室',
+            'sm-mat-polymer': '高分子材料研究室',
+            'sm-mat-composite': '复合材料研究室',
+            'sm-eq-mechatronic': '机电系统研究室',
+            'sm-eq-vision': '工业视觉研究室',
+            'sm-eq-logistics': '物流与自动化研究室',
+            'sm-algo-control': '测控优化研究室',
+            'sm-algo-design': '智能设计研究室',
+            'sm-algo-intelligence': '工业智能研究室',
+            'sm-support': '专业支持',
+            // 采购中心子项
+            'pc-fin-management': '财务管理',
+            'pc-fin-support': '业务支持',
+            'pc-bulk-steel': '钢材集采',
+            'pc-bulk-plastic': '塑料与新品类集采',
+            'pc-logistics': '计划物流',
+            'pc-business': '业务拓展',
+            'pc-proc-shunde': '顺德工厂',
+            'pc-proc-hefei': '合肥工厂',
+            'pc-proc-wuhu': '芜湖工厂',
+            'pc-collaboration': '采购协同管理',
+            'pc-electronic': '电子集采',
+            // 电子公司子项
+            'ec-business': '业务拓展',
+            'ec-smart': '智控开发',
+            'ec-electric': '电控开发',
+            'ec-qual-mature': '成熟业务电子品质',
+            'ec-supply': '供应链',
+            'ec-sup-hrbp': 'HRBP',
+            'ec-sup-finance': '财经',
+            'ec-mfg-highend': '高端电子',
+            'ec-mfg-mature': '成熟业务电子工厂',
+            'ec-mfg-smart': '智能制造',
+            // 美的金融子项
+            'mf-biz-shunde': '顺德分部',
+            'mf-biz-anhui': '安徽分部',
+            'mf-biz-ningbo': '宁波分部',
+            'mf-biz-chongqing': '重庆分部',
+            'mf-biz-product': '产品与运营',
+            'mf-biz-thailand': '泰国分部',
+            'mf-risk': '风险管理',
+            'mf-ft-data': '数据与 AI 开发',
+            'mf-ft-tech': '技术开发',
+            'mf-finance': '财经',
+            // 美的资本子项
+            'mc-operation': '经营管理',
+            'mc-risk': '风控',
+            'mc-investment': '投资部',
+            // 叶子节点（无三级菜单）
+            'hrbp': 'HRBP',
+            'finance': '财经'
+        };
+        // 所有叶子节点（可勾选的末级）
+        const leafValues = new Set(Object.keys(valueLabelMap));
+        // 节点到其所有叶子后代的映射
+        const nodeDescendants = {
+            'enterprise': [
+                // 应用中心子项
+                'ac-aigc','ac-marketing','ac-international','ac-tob','ac-supply','ac-shared','ac-rd','ac-finance','ac-techops','ac-bp',
+                // 软件工程院子项
+                'se-data-platform','se-cloud-native','se-devops','se-security','se-bp',
+                // 数据业务子项
+                'db-product','db-asset','db-tech','db-bp',
+                // 流程与架构子项
+                'pa-business-unit','pa-process-reform',
+                // 海外数字化子项
+                'od-apac',
+                // 叶子节点
+                'hrbp','finance'
+            ],
+            'application-center': ['ac-aigc','ac-marketing','ac-international','ac-tob','ac-supply','ac-shared','ac-rd','ac-finance','ac-techops','ac-bp'],
+            'software-engineering': ['se-data-platform','se-cloud-native','se-devops','se-security','se-bp'],
+            'data-business': ['db-product','db-asset','db-tech','db-bp'],
+            'process-architecture': ['pa-business-unit','pa-process-reform'],
+            'hrbp': [],
+            'finance': [],
+            'overseas-digital': ['od-apac'],
+            'central-research': ['cr-mech-structure','cr-mech-power','cr-mech-thermal','cr-mech-heat','cr-mech-system','cr-robot-mechatronic','cr-robot-precision','cr-robot-motion','cr-robot-motor','cr-elec-electromagnetic','cr-elec-power','cr-elec-measurement','cr-material-functional','cr-material-health','cr-embodied-tech','cr-embodied-product','cr-embodied-business','cr-innovation-lab','cr-innovation-tech','cr-finance','cr-hrbp-shared','cr-hrbp-rd','cr-tech','cr-japan-group','cr-japan-fridge','cr-japan-ac','cr-japan-kitchen','cr-japan-function','cr-japan-building','cr-japan-research','cr-japan-microwave','cr-japan-washer','cr-japan-industrial'],
+            // 中央研究院下的二级节点
+            'cr-mechanical': ['cr-mech-structure','cr-mech-power','cr-mech-thermal','cr-mech-heat','cr-mech-system'],
+            'cr-robot': ['cr-robot-mechatronic','cr-robot-precision','cr-robot-motion','cr-robot-motor'],
+            'cr-electrical': ['cr-elec-electromagnetic','cr-elec-power','cr-elec-measurement'],
+            'cr-material': ['cr-material-functional','cr-material-health'],
+            'cr-embodied': ['cr-embodied-tech','cr-embodied-product','cr-embodied-business'],
+            'cr-innovation': ['cr-innovation-lab','cr-innovation-tech'],
+            'cr-hrbp': ['cr-hrbp-shared','cr-hrbp-rd'],
+            'cr-japan': ['cr-japan-group','cr-japan-fridge','cr-japan-ac','cr-japan-kitchen','cr-japan-function','cr-japan-building','cr-japan-research','cr-japan-microwave','cr-japan-washer','cr-japan-industrial'],
+            'ai-research': ['ai-algo-hci','ai-algo-cv','ai-algo-basic','ai-hrbp-shared','ai-edge','ai-plat-inference','ai-plat-arch','ai-plat-engineering','ai-product','ai-embodied'],
+            // AI研究院下的二级节点
+            'ai-algorithm': ['ai-algo-hci','ai-algo-cv','ai-algo-basic'],
+            'ai-hrbp': ['ai-hrbp-shared'],
+            'ai-platform': ['ai-plat-inference','ai-plat-arch','ai-plat-engineering'],
+            'smart-manufacturing': ['sm-adv-welding','sm-adv-electronic','sm-adv-injection','sm-mat-metal','sm-mat-polymer','sm-mat-composite','sm-eq-mechatronic','sm-eq-vision','sm-eq-logistics','sm-algo-control','sm-algo-design','sm-algo-intelligence','sm-support'],
+            // 智能制造研究院下的二级节点
+            'sm-advanced': ['sm-adv-welding','sm-adv-electronic','sm-adv-injection'],
+            'sm-material': ['sm-mat-metal','sm-mat-polymer','sm-mat-composite'],
+            'sm-equipment': ['sm-eq-mechatronic','sm-eq-vision','sm-eq-logistics'],
+            'sm-algorithm': ['sm-algo-control','sm-algo-design','sm-algo-intelligence'],
+            'procurement': ['pc-fin-management','pc-fin-support','pc-bulk-steel','pc-bulk-plastic','pc-logistics','pc-business','pc-proc-shunde','pc-proc-hefei','pc-proc-wuhu','pc-collaboration','pc-electronic'],
+            // 采购中心下的二级节点
+            'pc-finance': ['pc-fin-management','pc-fin-support'],
+            'pc-bulk': ['pc-bulk-steel','pc-bulk-plastic'],
+            'pc-processing': ['pc-proc-shunde','pc-proc-hefei','pc-proc-wuhu'],
+            'electronics': ['ec-business','ec-smart','ec-electric','ec-qual-mature','ec-supply','ec-sup-hrbp','ec-sup-finance','ec-mfg-highend','ec-mfg-mature','ec-mfg-smart'],
+            // 电子公司下的二级节点
+            'ec-quality': ['ec-qual-mature'],
+            'ec-support': ['ec-sup-hrbp','ec-sup-finance'],
+            'ec-manufacturing': ['ec-mfg-highend','ec-mfg-mature','ec-mfg-smart'],
+            'midea-finance': ['mf-biz-shunde','mf-biz-anhui','mf-biz-ningbo','mf-biz-chongqing','mf-biz-product','mf-biz-thailand','mf-risk','mf-ft-data','mf-ft-tech','mf-finance'],
+            // 美的金融下的二级节点
+            'mf-business': ['mf-biz-shunde','mf-biz-anhui','mf-biz-ningbo','mf-biz-chongqing','mf-biz-product','mf-biz-thailand'],
+            'mf-fintech': ['mf-ft-data','mf-ft-tech'],
+            'midea-capital': ['mc-operation','mc-risk','mc-investment']
+        };
+
+        // 点击触发器展开/收起下拉
+        treeTrigger.addEventListener('click', (e) => {
+            if (e.target.classList.contains('tag-remove')) return;
+            e.stopPropagation();
+            const isOpen = treeDropdown.classList.contains('show');
+            treeDropdown.classList.toggle('show');
+            treeTrigger.classList.toggle('active');
+            if (!isOpen) {
+                document.addEventListener('click', closeTreeDropdown);
+            } else {
+                document.removeEventListener('click', closeTreeDropdown);
+            }
+        });
+
+        function closeTreeDropdown() {
+            treeDropdown.classList.remove('show');
+            treeTrigger.classList.remove('active');
+            document.removeEventListener('click', closeTreeDropdown);
+        }
+
+        // 点击父节点箭头折叠/展开子节点
+        document.querySelectorAll('.tree-toggle[data-target]').forEach(toggle => {
+            toggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const targetId = toggle.getAttribute('data-target');
+                const children = document.getElementById(targetId);
+                if (children.classList.contains('collapsed')) {
+                    children.classList.remove('collapsed');
+                    toggle.classList.remove('collapsed');
+                    toggle.classList.add('expanded');
+                    toggle.textContent = '▾';
+                } else {
+                    children.classList.add('collapsed');
+                    toggle.classList.remove('expanded');
+                    toggle.classList.add('collapsed');
+                    toggle.textContent = '▸';
+                }
+            });
+        });
+
+        // 点击 checkbox 切换选中状态
+        document.querySelectorAll('.tree-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const value = checkbox.getAttribute('data-checkbox');
+                const header = checkbox.closest('.tree-node-header');
+                const isParent = header.hasAttribute('data-node');
+                const hasChildren = (nodeDescendants[value] || []).length > 0;
+
+                if (isParent && hasChildren) {
+                    // 父节点且有子节点：全选/取消全选所有后代节点
+                    const descendants = nodeDescendants[value] || [];
+                    const allChecked = descendants.length > 0 && descendants.every(v => selectedValues.has(v));
+
+                    if (allChecked) {
+                        // 取消选中：取消自身和所有子节点
+                        checkbox.classList.remove('checked');
+                        selectedValues.delete(value);
+                        descendants.forEach(d => {
+                            selectedValues.delete(d);
+                            const cb = document.querySelector('.tree-checkbox[data-checkbox="' + d + '"]');
+                            if (cb) cb.classList.remove('checked');
+                        });
+                    } else {
+                        // 选中：选中自身和所有子节点
+                        checkbox.classList.add('checked');
+                        selectedValues.add(value);
+                        descendants.forEach(d => {
+                            selectedValues.add(d);
+                            const cb = document.querySelector('.tree-checkbox[data-checkbox="' + d + '"]');
+                            if (cb) cb.classList.add('checked');
+                        });
+                    }
+                } else {
+                    // 叶子节点：单独切换
+                    if (checkbox.classList.contains('checked')) {
+                        checkbox.classList.remove('checked');
+                        selectedValues.delete(value);
+                    } else {
+                        checkbox.classList.add('checked');
+                        selectedValues.add(value);
+                    }
+                }
+
+                // 更新所有父节点的 checkbox 状态
+                syncParentCheckboxes();
+                updateTriggerTags();
+            });
+        });
+
+        // 点击文字标签也触发 checkbox 切换
+        document.querySelectorAll('.tree-label').forEach(label => {
+            label.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const header = label.closest('.tree-node-header');
+                const checkbox = header.querySelector('.tree-checkbox');
+                if (checkbox) {
+                    checkbox.click();
+                }
+            });
+        });
+
+        // 同步所有父节点的 checkbox 状态（根据子节点选中情况）
+        function syncParentCheckboxes() {
+            document.querySelectorAll('.tree-node-header[data-node]').forEach(header => {
+                const value = header.getAttribute('data-node');
+                const descendants = nodeDescendants[value] || [];
+                const checkbox = header.querySelector('.tree-checkbox');
+                if (!checkbox || descendants.length === 0) return;
+
+                const allChecked = descendants.every(v => selectedValues.has(v));
+
+                if (allChecked) {
+                    checkbox.classList.add('checked');
+                    selectedValues.add(value);
+                } else {
+                    checkbox.classList.remove('checked');
+                    selectedValues.delete(value);
+                }
+            });
+        }
+
+        // 更新触发器中的标签显示
+        function updateTriggerTags() {
+            triggerTags.innerHTML = '';
+
+            // 智能显示逻辑：如果父节点全部选中，只显示父节点；否则显示选中的子节点
+            let displayItems = [];
+
+            const parentLabels = {
+                'enterprise': '企业数字平台',
+                'application-center': '应用中心',
+                'software-engineering': '软件工程院',
+                'data-business': '数据业务',
+                'process-architecture': '流程与架构',
+                'hrbp': 'HRBP',
+                'finance': '财经',
+                'overseas-digital': '海外数字化',
+                'central-research': '中央研究院',
+                'ai-research': 'AI研究院',
+                'smart-manufacturing': '智能制造研究院',
+                'procurement': '采购中心',
+                'electronics': '电子公司',
+                'midea-finance': '美的金融',
+                'midea-capital': '美的资本'
+            };
+
+            if (selectedValues.has('enterprise')) {
+                // 如果企业数字平台被选中（全选），只显示企业数字平台
+                displayItems.push({ value: 'enterprise', label: '企业数字平台' });
+            } else if (selectedValues.has('central-research')) {
+                // 如果中央研究院全选，只显示中央研究院
+                displayItems.push({ value: 'central-research', label: '中央研究院', isParent: true });
+            } else {
+                // 检查中央研究院下的二级节点（三级菜单）
+                const crSecondLevel = ['cr-mechanical', 'cr-robot', 'cr-electrical', 'cr-material', 'cr-embodied', 'cr-innovation', 'cr-hrbp', 'cr-japan'];
+                const crSecondLevelLabels = {
+                    'cr-mechanical': '机械与动力研究所',
+                    'cr-robot': '机器人研究所',
+                    'cr-electrical': '电气与电子研究所',
+                    'cr-material': '材料研究所',
+                    'cr-embodied': '具身机器人创新中心',
+                    'cr-innovation': '创新研究中心',
+                    'cr-hrbp': 'HRBP',
+                    'cr-japan': '日本研发中心'
+                };
+
+                crSecondLevel.forEach(parent => {
+                    const children = nodeDescendants[parent] || [];
+                    const allSelected = children.length > 0 && children.every(v => selectedValues.has(v));
+
+                    if (allSelected) {
+                        displayItems.push({ value: parent, label: crSecondLevelLabels[parent], isParent: true });
+                    } else {
+                        children.forEach(child => {
+                            if (selectedValues.has(child)) {
+                                displayItems.push({ value: child, label: valueLabelMap[child], isParent: false });
+                            }
+                        });
+                    }
+                });
+
+                // 处理中央研究院下的叶子节点（研究组织财经管理、科技创新）
+                ['cr-finance', 'cr-tech'].forEach(leaf => {
+                    if (selectedValues.has(leaf)) {
+                        displayItems.push({ value: leaf, label: valueLabelMap[leaf], isParent: false });
+                    }
+                });
+
+                // 检查其他一级菜单下的二级节点（含四级子项）
+                const aiSecondLevel = ['ai-algorithm', 'ai-hrbp', 'ai-platform'];
+                const aiSecondLevelLabels = {
+                    'ai-algorithm': 'AI算法',
+                    'ai-hrbp': 'HRBP',
+                    'ai-platform': 'AI平台'
+                };
+                aiSecondLevel.forEach(parent => {
+                    const children = nodeDescendants[parent] || [];
+                    const allSelected = children.length > 0 && children.every(v => selectedValues.has(v));
+                    if (allSelected) {
+                        displayItems.push({ value: parent, label: aiSecondLevelLabels[parent], isParent: true });
+                    } else {
+                        children.forEach(child => {
+                            if (selectedValues.has(child)) {
+                                displayItems.push({ value: child, label: valueLabelMap[child], isParent: false });
+                            }
+                        });
+                    }
+                });
+                // AI研究院叶子节点
+                ['ai-edge', 'ai-product', 'ai-embodied'].forEach(leaf => {
+                    if (selectedValues.has(leaf)) {
+                        displayItems.push({ value: leaf, label: valueLabelMap[leaf], isParent: false });
+                    }
+                });
+
+                const smSecondLevel = ['sm-advanced', 'sm-material', 'sm-equipment', 'sm-algorithm'];
+                const smSecondLevelLabels = {
+                    'sm-advanced': '先进工艺研究所',
+                    'sm-material': '材料工程研究所',
+                    'sm-equipment': '智能装备研究所',
+                    'sm-algorithm': '智造算法研究所'
+                };
+                smSecondLevel.forEach(parent => {
+                    const children = nodeDescendants[parent] || [];
+                    const allSelected = children.length > 0 && children.every(v => selectedValues.has(v));
+                    if (allSelected) {
+                        displayItems.push({ value: parent, label: smSecondLevelLabels[parent], isParent: true });
+                    } else {
+                        children.forEach(child => {
+                            if (selectedValues.has(child)) {
+                                displayItems.push({ value: child, label: valueLabelMap[child], isParent: false });
+                            }
+                        });
+                    }
+                });
+                // 智能制造研究院叶子节点
+                if (selectedValues.has('sm-support')) {
+                    displayItems.push({ value: 'sm-support', label: '专业支持', isParent: false });
+                }
+
+                const pcSecondLevel = ['pc-finance', 'pc-bulk', 'pc-processing'];
+                const pcSecondLevelLabels = {
+                    'pc-finance': '财经',
+                    'pc-bulk': '大宗集采',
+                    'pc-processing': '加工配送部'
+                };
+                pcSecondLevel.forEach(parent => {
+                    const children = nodeDescendants[parent] || [];
+                    const allSelected = children.length > 0 && children.every(v => selectedValues.has(v));
+                    if (allSelected) {
+                        displayItems.push({ value: parent, label: pcSecondLevelLabels[parent], isParent: true });
+                    } else {
+                        children.forEach(child => {
+                            if (selectedValues.has(child)) {
+                                displayItems.push({ value: child, label: valueLabelMap[child], isParent: false });
+                            }
+                        });
+                    }
+                });
+                // 采购中心叶子节点
+                ['pc-logistics', 'pc-business', 'pc-collaboration', 'pc-electronic'].forEach(leaf => {
+                    if (selectedValues.has(leaf)) {
+                        displayItems.push({ value: leaf, label: valueLabelMap[leaf], isParent: false });
+                    }
+                });
+
+                const ecSecondLevel = ['ec-quality', 'ec-support', 'ec-manufacturing'];
+                const ecSecondLevelLabels = {
+                    'ec-quality': '品质管理',
+                    'ec-support': '职能支持',
+                    'ec-manufacturing': '制造平台'
+                };
+                ecSecondLevel.forEach(parent => {
+                    const children = nodeDescendants[parent] || [];
+                    const allSelected = children.length > 0 && children.every(v => selectedValues.has(v));
+                    if (allSelected) {
+                        displayItems.push({ value: parent, label: ecSecondLevelLabels[parent], isParent: true });
+                    } else {
+                        children.forEach(child => {
+                            if (selectedValues.has(child)) {
+                                displayItems.push({ value: child, label: valueLabelMap[child], isParent: false });
+                            }
+                        });
+                    }
+                });
+                // 电子公司叶子节点
+                ['ec-business', 'ec-smart', 'ec-electric', 'ec-supply'].forEach(leaf => {
+                    if (selectedValues.has(leaf)) {
+                        displayItems.push({ value: leaf, label: valueLabelMap[leaf], isParent: false });
+                    }
+                });
+
+                // 其他一级菜单（应用中心/软件工程院/数据业务/流程与架构/海外数字化/美的资本）
+                const simpleSecondLevel = ['application-center', 'software-engineering', 'data-business', 'process-architecture', 'overseas-digital', 'midea-capital'];
+                simpleSecondLevel.forEach(parent => {
+                    const children = nodeDescendants[parent] || [];
+                    const allSelected = children.length > 0 && children.every(v => selectedValues.has(v));
+                    if (allSelected) {
+                        displayItems.push({ value: parent, label: parentLabels[parent], isParent: true });
+                    } else {
+                        children.forEach(child => {
+                            if (selectedValues.has(child)) {
+                                displayItems.push({ value: child, label: valueLabelMap[child], isParent: false });
+                            }
+                        });
+                    }
+                });
+
+                // 美的金融的二级节点
+                const mfSecondLevel = ['mf-business', 'mf-fintech'];
+                const mfSecondLevelLabels = {
+                    'mf-business': '金融业务',
+                    'mf-fintech': '金融科技'
+                };
+                mfSecondLevel.forEach(parent => {
+                    const children = nodeDescendants[parent] || [];
+                    const allSelected = children.length > 0 && children.every(v => selectedValues.has(v));
+                    if (allSelected) {
+                        displayItems.push({ value: parent, label: mfSecondLevelLabels[parent], isParent: true });
+                    } else {
+                        children.forEach(child => {
+                            if (selectedValues.has(child)) {
+                                displayItems.push({ value: child, label: valueLabelMap[child], isParent: false });
+                            }
+                        });
+                    }
+                });
+                // 美的金融叶子节点
+                ['mf-risk', 'mf-finance'].forEach(leaf => {
+                    if (selectedValues.has(leaf)) {
+                        displayItems.push({ value: leaf, label: valueLabelMap[leaf], isParent: false });
+                    }
+                });
+
+                // 处理无三级菜单的二级节点（HRBP、财经）
+                ['hrbp', 'finance'].forEach(leaf => {
+                    if (selectedValues.has(leaf)) {
+                        displayItems.push({ value: leaf, label: parentLabels[leaf], isParent: false });
+                    }
+                });
+            }
+
+            if (displayItems.length === 0) {
+                triggerTags.innerHTML = '<span class="trigger-placeholder">请选择业务线（留空则由AI自动判断）</span>';
+                businessLineInput.value = '';
+                treeTrigger.classList.remove('expanded-height');
+            } else {
+                displayItems.forEach(item => {
+                    const tag = document.createElement('span');
+                    tag.className = 'trigger-tag';
+                    tag.innerHTML = item.label + ' <span class="tag-remove" data-value="' + item.value + '" data-isparent="' + (item.isParent ? 'true' : 'false') + '">×</span>';
+                    triggerTags.appendChild(tag);
+                });
+
+                // 更新 hidden input（存储实际选中的叶子节点）
+                const leafSelected = Array.from(selectedValues).filter(v => leafValues.has(v));
+                businessLineInput.value = leafSelected.join(',');
+
+                // 给删除按钮添加事件
+                triggerTags.querySelectorAll('.tag-remove').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const val = btn.getAttribute('data-value');
+                        const isParent = btn.getAttribute('data-isparent') === 'true';
+
+                        if (isParent) {
+                            // 删除父节点及其所有子节点
+                            const descendants = nodeDescendants[val] || [];
+                            descendants.forEach(d => {
+                                selectedValues.delete(d);
+                                const cb = document.querySelector('.tree-checkbox[data-checkbox="' + d + '"]');
+                                if (cb) cb.classList.remove('checked');
+                            });
+                            selectedValues.delete(val);
+                            const cb = document.querySelector('.tree-checkbox[data-checkbox="' + val + '"]');
+                            if (cb) cb.classList.remove('checked');
+                        } else {
+                            // 删除单个子节点
+                            selectedValues.delete(val);
+                            const cb = document.querySelector('.tree-checkbox[data-checkbox="' + val + '"]');
+                            if (cb) cb.classList.remove('checked');
+                        }
+
+                        syncParentCheckboxes();
+                        updateTriggerTags();
+                    });
+                });
+
+                // 检查标签是否超出触发器高度，如果超出则允许扩展
+                setTimeout(() => {
+                    const triggerHeight = treeTrigger.offsetHeight;
+                    const tagsHeight = triggerTags.scrollHeight;
+                    if (tagsHeight > triggerHeight - 16) { // 16px = padding
+                        treeTrigger.classList.add('expanded-height');
+                    } else {
+                        treeTrigger.classList.remove('expanded-height');
+                    }
+                }, 0);
+            }
+        }
+
+        btnParse.addEventListener('click', async () => {
+            loadingOverlay.classList.add('show');
+
+            sessionStorage.removeItem('workflowTaskId');
+            sessionStorage.removeItem('workflowResults');
+
+            if (currentFile) {
+                try {
+                    const user = 'user-' + Date.now();
+
+                    const formData = new FormData();
+                    formData.append('file', currentFile);
+                    formData.append('user', user);
+
+                    const uploadResp = await fetch(`${PROXY_BASE_URL}/api/dify/upload`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!uploadResp.ok) throw new Error('文件上传失败: ' + uploadResp.status);
+                    const uploadData = await uploadResp.json();
+                    const fileId = uploadData.id;
+                    console.log('[Dify] 文件上传成功, file_id:', fileId);
+
+                    const taskResp = await fetch(`${PROXY_BASE_URL}/api/dify/run-all-workflows-async`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ fileId, user })
+                    });
+
+                    if (!taskResp.ok) throw new Error('工作流启动失败: ' + taskResp.status);
+                    const taskData = await taskResp.json();
+                    sessionStorage.setItem('workflowTaskId', taskData.taskId);
+                    console.log('[Dify] 工作流异步任务已启动, taskId:', taskData.taskId);
+                } catch (err) {
+                    console.error('[Dify] 启动失败:', err);
+                    alert('启动工作流失败: ' + err.message);
+                }
+            }
+
+            setTimeout(() => {
+                loadingOverlay.classList.remove('show');
+                window.location.href = 'confirm-requirements.html';
+            }, 1500);
+        });
+    </script>
+
+</body>
+</html>
